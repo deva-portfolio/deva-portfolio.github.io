@@ -408,8 +408,8 @@ function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(
  const W=st.clientWidth||300,boxH=st.clientHeight||400,mode=deckMode(d);
  const AR=+(d.dataset.ar||0.5625);
  const wide=matchMedia('(min-width:900px)').matches;
- let ch=Math.round(boxH*(mode==='stack'?(wide?0.64:0.78):(wide?0.72:0.80))),cw=Math.round(ch*AR);
- const mw=Math.round(W*(wide?0.86:0.94));
+ let ch=Math.round(boxH*(mode==='stack'?(wide?0.77:0.88):0.80)),cw=Math.round(ch*AR);
+ const mw=Math.round(W*0.94);
  if(cw>mw){cw=mw;ch=Math.round(cw/AR)}
  ch=Math.max(140,ch);cw=Math.max(80,cw);
  d.dataset.peek=String(mode==='stack'?16:15);
