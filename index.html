@@ -54,7 +54,7 @@ h2{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.02em;margin-b
 header{transition:opacity .35s}
 body.contact-on header{opacity:0;pointer-events:none}
 body.gem-on #count,body.gem-on #hint{opacity:0}
-body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:none}
+body.gem-on #wa,body.svc-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:none}
 #wa{transition:opacity .45s ease,transform .45s ease}
 #gem{position:fixed;inset:0;z-index:30;background:#0a0a0b;opacity:0;pointer-events:none;transition:opacity .55s ease}
 #gem.on{opacity:1;pointer-events:auto}
@@ -581,7 +581,7 @@ function openM(i){const p=PROJECTS[i],m=p.media;let h='';
 function closeM(){$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;sync()}
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
 
-function go(i){document.body.classList.toggle('contact-on',i===P.length-1);$('#hint').style.display=(i===0?'':'none');if(i===1&&cur!==1)setS(0);if(i<0||i>=P.length||i===cur&&P[i].classList.contains('on'))return;cur=i;
+function go(i){document.body.classList.toggle('contact-on',i===P.length-1);document.body.classList.toggle('svc-on',i===1);$('#hint').style.display=(i===0?'':'none');if(i===1&&cur!==1)setS(0);if(i<0||i>=P.length||i===cur&&P[i].classList.contains('on'))return;cur=i;
  P.forEach((p,j)=>p.classList.toggle('on',j===i));
  document.querySelectorAll('#nav a').forEach((a,j)=>a.classList.toggle('on',j===i));
  document.querySelectorAll('#dots i').forEach((a,j)=>a.classList.toggle('on',j===i));
