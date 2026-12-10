@@ -428,8 +428,11 @@ function mosaicLayout(grid){if(!grid)return;
  const deck=grid.closest('.deck')||document.querySelector('#sprev .deck.on');
  const baseR=deck?(+deck.dataset.ar||0.5625):0.5625;
  [...grid.querySelectorAll('.gcol')].forEach(c=>{while(c.firstChild)grid.appendChild(c.firstChild);c.remove()});
- const tiles=[...grid.children].filter(t=>t.classList.contains('gt'));
- if(!tiles.length)return;
+ const allT=[...grid.children].filter(t=>t.classList.contains('gt'));
+ if(!allT.length)return;
+ const capT=12;
+ allT.forEach((t,k)=>{if(k>=capT)t.style.display='none'});
+ const tiles=allT.slice(0,capT);
  tiles.forEach(t=>{t.style.display='';const m=t.querySelector('video,img');let r=+t.dataset.r||0;
   if(!r&&m){if(m.tagName==='VIDEO')r=m.videoWidth?m.videoWidth/m.videoHeight:0;else r=m.naturalWidth?m.naturalWidth/m.naturalHeight:0}
   if(!r)r=baseR;t.dataset.r=String(r)});
@@ -440,7 +443,7 @@ function mosaicLayout(grid){if(!grid)return;
    let bi=0,bv=1e9;cols.forEach((c,i)=>{const v=rs(c)+1/(+t.dataset.r);if(v<bv){bv=v;bi=i}});cols[bi].push(t)});
   return cols};
  let best=null;
- for(let nc=2;nc<=Math.min(7,tiles.length);nc++){
+ for(let nc=2;nc<=Math.min(5,tiles.length);nc++){
   const cols=place(nc),tot=cols.reduce((a,c)=>a+wf(c),0)+(nc-1)*gap;
   if(!isFinite(tot)||tot<=0)continue;
   const sc=W/tot,score=Math.abs(Math.log(sc));
