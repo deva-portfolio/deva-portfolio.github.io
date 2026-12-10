@@ -634,10 +634,13 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
 function takeOff(){const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
  clearTimeout(takeOff._t);takeOff._t=setTimeout(()=>document.body.classList.remove('svc-hide'),600);
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
+function killDeck(el){if(!el||!el.classList.contains('on'))return;
+ el.style.transition='none';el.style.opacity='0';el.classList.remove('on');void el.offsetWidth;el.style.transition='';el.style.opacity=''}
+function hideDecks(keep){document.querySelectorAll('#sprev > *').forEach(el=>{if(+el.dataset.s!==keep)killDeck(el)})}
 function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
  const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
  its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
- pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)el.classList.remove('on')});
+ pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)killDeck(el)});
  clearTimeout(setS._in);
  setS._in=setTimeout(()=>{if(tk!==setS._tk)return;
    document.body.classList.remove('svc-hide');
@@ -693,6 +696,7 @@ function step(d){if(lock)return;
     if(ni>=SERVICES.length){gg.style.transition='none';gg.classList.add('warm');takeOff();gridJustClosed=false;
      lock=true;go(2);holdLock(560);return}
     // advance to the next section's deck; the grid must not paint during the fade
+    hideDecks(ni);
     gg.style.transition='none';gg.classList.add('warm');
     takeOff();
     suppressWarm=true;gemIdx=ni;lock=true;
