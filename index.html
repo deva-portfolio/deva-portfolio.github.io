@@ -458,7 +458,7 @@ function setS(i){if(gemOn){if(gemMode==='grid')takeOff();else gemShow(false)}si=
  document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
  document.querySelectorAll('#sprev > *').forEach(el=>{const k=+el.dataset.s;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
- const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
+ fitSvc();const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
  sync()}
 setInterval(()=>{if(cur!==1||galState!==0||gemOn||modalOpen)return;const d=deckEl(si);if(!d||!d.classList.contains('on'))return;turnDeck(si)},1200);
 function fitSvc(){const w=$('#svc');const el=w.querySelector('.svc-item.on');if(!el)return;const k=[...el.children];if(!k.length)return;w.style.height=Math.max(...k.map(c=>c.offsetTop+c.offsetHeight))+'px'}
