@@ -43,7 +43,7 @@ h2{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.02em;margin-b
 .svc span{color:var(--acc);font-size:13px;letter-spacing:.2em}
 .svc h3{font-size:22px;margin:14px 0 8px;font-weight:500}
 .svc p{color:var(--mut);font-size:15px;line-height:1.5}
-.mail{display:inline-block;max-width:100%;font-size:clamp(15px,3.6vw,64px);font-weight:700;color:var(--fg);text-decoration:none;border-bottom:2px solid var(--acc);word-break:normal;overflow-wrap:normal;white-space:nowrap}
+.mail{display:inline-block;max-width:100%;font-size:clamp(13px,3.05vw,54px);font-weight:700;color:var(--fg);text-decoration:none;border-bottom:2px solid var(--acc);word-break:normal;overflow-wrap:normal;white-space:nowrap}
 .links{display:flex;gap:24px;margin-top:34px;flex-wrap:wrap}
 .links a{color:var(--mut);text-transform:uppercase;letter-spacing:.18em;font-size:13px;text-decoration:none}
 .links a:hover{color:var(--acc)}
@@ -142,13 +142,11 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
  60%{text-shadow:0 0 8px rgba(255,255,255,.28);filter:brightness(1.12)}
  100%{text-shadow:none;filter:none}}
 @media (prefers-reduced-motion:reduce){#flashfx,.about-flash{animation:none}}
-.sweep-host{position:relative;align-self:flex-start}
-.sweep-host::after{content:"";position:absolute;left:0;top:50%;width:42%;height:30%;pointer-events:none;
- transform:translate(-175%,-50%);opacity:0;mix-blend-mode:screen;filter:blur(4px);
- background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.42) 0%,rgba(255,255,255,.22) 34%,rgba(255,255,255,.07) 60%,rgba(255,255,255,0) 82%)}
-.sweep-host.go::after{animation:sweepRun 1.05s cubic-bezier(.36,.12,.28,1) both}
-@keyframes sweepRun{0%{opacity:0;transform:translate(-175%,-50%)}12%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translate(300%,-50%)}}
-@media (prefers-reduced-motion:reduce){.sweep-host.go::after{animation:none;opacity:0}}
+.type-host{position:relative;align-self:flex-start}
+.type-host .type-ghost{visibility:hidden}
+.type-host .type-live{position:absolute;left:0;top:0;white-space:pre}
+.type-host .caret{display:inline-block;width:2px;height:.84em;background:currentColor;margin-left:.06em;vertical-align:-.05em;opacity:1;transition:opacity .25s ease}
+.type-host .caret.off{opacity:0}
 body.mosaic-on header{z-index:35}
 body.mosaic-on #nav{display:none}
 body.mosaic-on #gemgrid{top:92px}
@@ -222,7 +220,7 @@ body.mosaic-on #gemgrid{top:92px}
   <section class="panel" id="contact">
     <img class="contact-logo" src="assets/logo.png" alt="DEVA Photography">
     <div class="tag">Let's work together</div>
-    <h2 class="sweep-host">Got a project?</h2>
+    <h2 class="type-host" aria-label="Got a project?"><span class="type-ghost" aria-hidden="true">Got a project?</span><span class="type-live" aria-hidden="true"></span></h2>
     <a class="mail" href="mailto:Abdelrahman.m.sheha@gmail.com">Abdelrahman.m.sheha@gmail.com</a>
     <div class="links">
       <a href="https://wa.me/201020306044" target="_blank" rel="noopener">WhatsApp +20 102 030 6044</a>
@@ -727,13 +725,25 @@ setTimeout(()=>$('#wa').classList.add('hi'),3000);setTimeout(()=>$('#wa').classL
  if(sec.classList.contains('on')) fire();
  else new MutationObserver(()=>{ if(sec.classList.contains('on')) fire(); }).observe(sec,{attributes:true,attributeFilter:['class']});
 })();
-(function sweepInit(){
- const sec=document.getElementById('contact'), h=document.querySelector('.sweep-host');
- if(!sec||!h) return;
+(function typeInit(){
+ const sec=document.getElementById('contact'), host=document.querySelector('.type-host');
+ if(!sec||!host) return;
+ const ghost=host.querySelector('.type-ghost'), live=host.querySelector('.type-live');
+ if(!ghost||!live) return;
+ const txt=ghost.textContent.trim();
  let done=false;
- const fire=()=>{ if(done) return; done=true; setTimeout(()=>h.classList.add('go'),150); };
- if(sec.classList.contains('on')) fire();
- else new MutationObserver(()=>{ if(sec.classList.contains('on')) fire(); }).observe(sec,{attributes:true,attributeFilter:['class']});
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const run=()=>{ if(done) return; done=true;
+  if(reduce){ live.textContent=txt; return; }
+  const caret=document.createElement('i'); caret.className='caret'; caret.setAttribute('aria-hidden','true');
+  let i=0;
+  const step=()=>{ i++; live.textContent=txt.slice(0,i); live.appendChild(caret);
+   if(i<txt.length) setTimeout(step,42);
+   else setTimeout(()=>{ caret.classList.add('off'); setTimeout(()=>{ if(caret.parentNode) caret.parentNode.removeChild(caret); },300); },300); };
+  setTimeout(step,240);
+ };
+ if(sec.classList.contains('on')) run();
+ else new MutationObserver(()=>{ if(sec.classList.contains('on')) run(); }).observe(sec,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
