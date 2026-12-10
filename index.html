@@ -558,7 +558,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
 function takeOff(){const gg=$('#gemgrid');gemSnd=null;gg.classList.add('warm');gg.style.display='flex';
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
-function setS(i){if(gemOn){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
+function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
  document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
  document.querySelectorAll('#sprev > *').forEach(el=>{const k=+el.dataset.s;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
@@ -589,8 +589,18 @@ function go(i){if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemM
  if(location.hash!=='#'+NAMES[i].toLowerCase())history.replaceState(null,'','#'+NAMES[i].toLowerCase());
 }
 function step(d){if(lock)return;
- if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;takeOff();gridJustClosed=true;
-    lock=true;setTimeout(()=>lock=false,600);return}
+ if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;
+    const ni=gemIdx+d;
+    if(ni>=SERVICES.length){lock=true;setTimeout(()=>lock=false,420);return}
+    if(ni<0){takeOff();gridJustClosed=true;lock=true;setTimeout(()=>lock=false,600);return}
+    gemIdx=ni;lock=true;
+    const prevT=gg.style.transition;gg.style.transition='none';
+    setS(ni,true);
+    gg.classList.remove('warm');gg.style.display='flex';
+    mosaicLayout(gg.firstChild);
+    gg.style.transition=prevT;
+    gemMuteAll();gemPlayVisible();
+    setTimeout(()=>lock=false,420);return}
    gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
   const dk=deckEl(si);
   if(dk&&d>0){
