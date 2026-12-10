@@ -58,12 +58,11 @@ h2{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.02em;margin-b
 #modal iframe,#modal img,#modal video{width:100%;height:100%;border:0;object-fit:contain}
 #close{position:absolute;top:24px;right:30px;font-size:34px;cursor:pointer;color:#fff;background:none;border:0}
 #hero-img{position:absolute;right:4vw;bottom:0;height:88vh;max-width:46vw;object-fit:cover;object-position:top;pointer-events:none;-webkit-mask-image:linear-gradient(to left,#000 55%,transparent 100%),linear-gradient(to top,transparent 0,#000 18%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,#000 55%,transparent 100%),linear-gradient(to top,transparent 0,#000 18%);mask-composite:intersect;opacity:.92}
-#hero-cam{position:absolute;right:20vw;bottom:12vh;width:clamp(170px,19vw,310px);height:auto;pointer-events:none;opacity:.97;mix-blend-mode:lighten;filter:drop-shadow(0 26px 60px rgba(0,0,0,.65))}
 .hero-txt{position:relative;z-index:2}
 .about-wrap{display:flex;gap:56px;align-items:center}
 .about-wrap img{height:80vh;max-width:44vw;object-fit:cover;object-position:top;border-radius:0;border:0;filter:none}
-@media(max-width:1100px){#hero-cam{right:4vw;bottom:5vh;width:48vw;opacity:.5}}
-@media(max-width:760px){#hero-cam{display:none}#hero-img{left:0;right:0;top:0;bottom:auto;width:100%;max-width:100vw;height:46vh;opacity:.85;object-position:50% 6%;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}#home{justify-content:flex-end;padding-bottom:104px}.about-wrap{flex-direction:column;gap:24px;align-items:flex-start}.about-wrap img{height:40vh;max-width:100%}}
+
+@media(max-width:760px){#hero-img{left:0;right:0;top:0;bottom:auto;width:100%;max-width:100vw;height:46vh;opacity:.85;object-position:50% 6%;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}#home{justify-content:flex-end;padding-bottom:104px}.about-wrap{flex-direction:column;gap:24px;align-items:flex-start}.about-wrap img{height:40vh;max-width:100%}}
 
 .svcwrap{position:relative;height:52vh;max-width:min(680px,90vw)}
 .svc-item{position:absolute;inset:0;opacity:0;transform:translateY(70px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
@@ -117,7 +116,6 @@ h2{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.02em;margin-b
 <main id="stage">
   <section class="panel" id="home">
     <img id="hero-img" src="assets/deva.jpg" alt="Deva — videographer and photographer">
-    <img id="hero-cam" src="assets/camera-hero.webp" alt="" aria-hidden="true" width="1200" height="822">
     <div class="hero-txt"><div class="tag">Videographer · Photographer · Editor</div>
     <h1>I capture<br><em>stories</em><br>in motion.</h1>
     <p class="sub">Reels, promos, interviews and photography — shot, cut and graded.</p>
@@ -204,16 +202,18 @@ let modalOpen=false;const OK=new Set();
 function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function isV(p){return !p.media.img}
 function vsrc(p){return p.src||`assets/videos/${slug(p.title)}.mp4`}
+function psrc(p){return p.poster||`assets/posters/${slug(p.title)}.jpg`}
 function cardHTML(p,i){const gr=`linear-gradient(135deg,hsl(${(i*53)%360} 40% 18%),#0a0a0b)`;const bg=p.thumb?`background-image:url('${p.thumb}'),${gr}`:`background:${gr}`;
- return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" src="${vsrc(p)}" muted loop playsinline autoplay preload="auto" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div><div class="ov"><small>${LABEL[p.type]}</small><b>${p.title}</b></div></div>`}
+ return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()" onerror="this.style.display='none'"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div><div class="ov"><small>${LABEL[p.type]}</small><b>${p.title}</b></div></div>`}
+const iol=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target.querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}iol.unobserve(e.target)})},{rootMargin:'500px'});
 const io=new IntersectionObserver(es=>{es.forEach(e=>e.target.dataset.vis=e.isIntersecting?'1':'0');sync()},{threshold:.25});
-function sync(){document.querySelectorAll('video.pv').forEach(v=>{const c=v.closest('.card'),pan=v.closest('.panel'),pp=v.closest('.pv-pane');
+function sync(){document.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src'))return;const c=v.closest('.card'),pan=v.closest('.panel'),pp=v.closest('.pv-pane');
  const act=!modalOpen&&pan.classList.contains('on')&&(!pp||pp.classList.contains('on'))&&c.dataset.vis==='1';
  if(act){if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()})}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)}
 function hov(c,on){const v=c.querySelector('video.pv');if(!v)return;
  if(on){v.muted=false;const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});toast('🔊 Click anywhere once to enable sound on hover')})}else v.muted=true}
-function bind(){document.querySelectorAll('.card:not([data-b])').forEach(c=>{c.dataset.b=1;io.observe(c);c.addEventListener('mouseenter',()=>hov(c,true));c.addEventListener('mouseleave',()=>hov(c,false))})}
+function bind(){document.querySelectorAll('.card:not([data-b])').forEach(c=>{c.dataset.b=1;io.observe(c);iol.observe(c);c.addEventListener('mouseenter',()=>hov(c,true));c.addEventListener('mouseleave',()=>hov(c,false))})}
 $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0${i+1}</div><h3>${v[0]}</h3><p>${v[1]}</p><ul>${v[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 $('#sprev').innerHTML=SERVICES.map(v=>{const it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(i=>i>-1);
  return `<div class="pv-pane ${it.length==1?'one':''}${it.some(k=>PROJECTS[k].v)?' v9':''}">${it.length?it.map(i=>cardHTML(PROJECTS[i],i)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`}</div>`}).join('');
@@ -222,7 +222,7 @@ let si=0;
 function setS(i){si=i;document.querySelectorAll('.svc-item,.pv-pane').forEach((el,j)=>{const k=j%SERVICES.length;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));sync()}
 setS(0);bind();
 function openM(i){const p=PROJECTS[i],m=p.media;let h='';
- if(isV(p))h=`<video src="${vsrc(p)}" controls autoplay playsinline loop></video>`;
+ if(isV(p)){h=`<video src="${vsrc(p)}" poster="${psrc(p)}" controls autoplay playsinline loop></video>`;if(m.drive)setTimeout(()=>{const v=$('#box video');if(v&&v.networkState===3)v.outerHTML=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`},2500)}
  else if(m.drive)h=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.youtube)h=`<iframe src="https://www.youtube.com/embed/${m.youtube}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.video)h=`<video src="${m.video}" controls autoplay playsinline></video>`;
