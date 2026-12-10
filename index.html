@@ -390,8 +390,8 @@ function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(
  const wide=Math.round(W*(ratio<1?0.90:0.92));
  if(cw>wide){cw=wide;ch=Math.round(cw/ratio)}
  ch=Math.max(120,ch);cw=Math.max(80,cw);
- d.dataset.step='20';
- d.dataset.radius=String(Math.round(ch*0.30));
+ d.dataset.step='18';
+ d.dataset.radius=String(Math.round(ch*0.55));
  d.style.setProperty('--dcw',cw+'px');d.style.setProperty('--dch',ch+'px');
  d.style.setProperty('--dcy',Math.round(ch*0.72-boxH/2)+'px')}
 function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
@@ -461,7 +461,7 @@ function setS(i){if(gemOn){if(gemMode==='grid')takeOff();else gemShow(false)}si=
  const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
  sync()}
 setInterval(()=>{if(cur!==1||galState!==0||gemOn||modalOpen)return;const d=deckEl(si);if(!d||!d.classList.contains('on'))return;turnDeck(si)},1200);
-function fitSvc(){const w=$('#svc');const el=w.querySelector('.svc-item.on');if(el&&el.scrollHeight)w.style.height=el.scrollHeight+'px'}
+function fitSvc(){const w=$('#svc');const el=w.querySelector('.svc-item.on');if(!el)return;const k=[...el.children];if(!k.length)return;w.style.height=Math.max(...k.map(c=>c.offsetTop+c.offsetHeight))+'px'}
 fitSvc();addEventListener('resize',fitSvc);
 setS(0);bind();
 function openM(i){const p=PROJECTS[i],m=p.media;let h='';
