@@ -118,6 +118,8 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 
 .deck{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(50px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .deck.on{opacity:1;transform:none;pointer-events:auto}
+@keyframes deckEnter{from{opacity:.22}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){.deck.enter{animation:deckEnter .6s linear both}}
 .deck.past{transform:translateY(-50px)}
 .deck .dc{position:absolute;top:calc(50% + var(--dcshift,0px));left:calc(50% + var(--dcleft,0px));margin:0;cursor:pointer;border-radius:0;overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .42s cubic-bezier(.16,.84,.24,1),opacity .3s ease,filter .3s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
 @keyframes dcOut{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.55)) scale(.92)}}}
@@ -634,14 +636,14 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
 function takeOff(){const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
  clearTimeout(takeOff._t);takeOff._t=setTimeout(()=>document.body.classList.remove('svc-hide'),600);
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
-function killDeck(el){if(!el||!el.classList.contains('on'))return;
+function killDeck(el){if(!el)return;el.classList.remove('enter');if(!el.classList.contains('on'))return;
  el.style.transition='none';el.style.opacity='0';el.classList.remove('on');void el.offsetWidth;el.style.transition='';el.style.opacity=''}
 function hideDecks(keep){document.querySelectorAll('#sprev > *').forEach(el=>{if(+el.dataset.s!==keep)killDeck(el)})}
 function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
  const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
  its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
  pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)killDeck(el)});
- const nb0=pvs.find(e=>+e.dataset.s===i);if(nb0){nb0.classList.remove('past');nb0.classList.add('on')}
+ const nb0=pvs.find(e=>+e.dataset.s===i);if(nb0){const wasOn=nb0.classList.contains('on');nb0.classList.remove('past');if(!wasOn){nb0.classList.remove('enter');void nb0.offsetWidth;nb0.classList.add('enter')}nb0.classList.add('on')}
  clearTimeout(setS._in);
  setS._in=setTimeout(()=>{if(tk!==setS._tk)return;
    document.body.classList.remove('svc-hide');
