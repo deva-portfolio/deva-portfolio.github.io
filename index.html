@@ -119,7 +119,8 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 .deck .dc b{position:absolute;left:12px;bottom:10px;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 2px 10px #000}
 .deck .dc.front{-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 80%,rgba(255,255,255,.12))}
 .deck .dc.out{transform:translate(-50%,-50%) translateY(calc(var(--dcy,0px) - (var(--dch,40vh) + 24px)))!important;-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 80%,rgba(255,255,255,.12))}
-#gemgrid{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px;scrollbar-width:thin}
+#gemgrid{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px;scrollbar-width:thin;transition:opacity .16s ease}
+#gemgrid.warm{opacity:0;pointer-events:none}
 #gemgrid .gcols{display:flex;align-items:stretch;justify-content:center;gap:10px;height:100%;overflow:hidden}
 #gemgrid .gcol{display:flex;flex-direction:column;height:100%;min-width:0;flex:0 0 auto}
 #gemgrid .gt{position:relative;cursor:pointer;overflow:hidden;border-radius:10px;background:#16161a}
@@ -434,29 +435,22 @@ function mosaicLayout(grid){if(!grid)return;
   if(!r)r=baseR;t.dataset.r=String(r)});
  const rs=c=>c.reduce((a,x)=>a+1/(+x.dataset.r),0);
  const wf=c=>H/rs(c);
- const maxCols=Math.min(mob?2:4,tiles.length);
+ const place=nc=>{const cols=Array.from({length:nc},()=>[]);
+  [...tiles].sort((a,b)=>1/(+a.dataset.r)-1/(+b.dataset.r)).forEach(t=>{
+   let bi=0,bv=1e9;cols.forEach((c,i)=>{const v=rs(c)+1/(+t.dataset.r);if(v<bv){bv=v;bi=i}});cols[bi].push(t)});
+  return cols};
  let best=null;
- for(let nc=1;nc<=maxCols;nc++){
-  if(Math.pow(nc,tiles.length)>12000)continue;
-  const idx=new Array(tiles.length).fill(0);
-  for(;;){
-   const cols=Array.from({length:nc},()=>[]);
-   for(let i=0;i<tiles.length;i++)cols[idx[i]].push(tiles[i]);
-   if(cols.every(c=>c.length)){
-    const tot=cols.reduce((a,c)=>a+wf(c),0)+(nc-1)*gap;
-    const over=Math.max(0,tot/W-1);           // would need cropping
-    const under=Math.max(0,1-tot/W);          // leaves gutters
-    const score=over*8+under;                 // cropping is the one thing we refuse
-    if(!best||score<best.score)best={cols,score,tot}}
-   let p=tiles.length-1;while(p>=0){idx[p]++;if(idx[p]<nc)break;idx[p]=0;p--}
-   if(p<0)break}}
+ for(let nc=2;nc<=Math.min(7,tiles.length);nc++){
+  const cols=place(nc),tot=cols.reduce((a,c)=>a+wf(c),0)+(nc-1)*gap;
+  if(!isFinite(tot)||tot<=0)continue;
+  const sc=W/tot,score=Math.abs(Math.log(sc));
+  if(!best||score<best.score)best={cols,sc,score}}
  if(!best)return;
- const cols=best.cols;
- const sc=Math.min(1,W/best.tot);
- const spread=best.tot*sc<W-2;
+ const cols=best.cols,sc=Math.min(1.35,best.sc);
+ const spread=W*1.0>0;
  cols.forEach(c=>{
   const col=document.createElement('div');col.className='gcol';
-  const cw=Math.max(40,Math.round(wf(c)*sc));
+  const cw=Math.max(36,Math.round(wf(c)*sc));
   col.style.flex='0 0 '+cw+'px';col.style.width=cw+'px';
   const hs=c.map(t=>Math.round(cw/(+t.dataset.r)));
   const used=hs.reduce((a,b)=>a+b,0);
@@ -465,7 +459,7 @@ function mosaicLayout(grid){if(!grid)return;
   c.forEach((t,k)=>{t.style.width='100%';t.style.height=hs[k]+'px';t.style.flex='0 0 '+hs[k]+'px';col.appendChild(t)});
   grid.appendChild(col)});
  grid.style.display='flex';grid.style.gap=gap+'px';grid.style.alignItems='stretch';
- grid.style.justifyContent=spread?'space-between':'center'}
+ grid.style.justifyContent='space-between'}
 function mosaicProbe(grid){if(!grid)return;
  [...grid.children].forEach(t=>{if(t.dataset.ar)return;
   const im=t.querySelector('img'),v=t.querySelector('video');
@@ -493,29 +487,39 @@ let gemIO=null;
 function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const vids=[...gg.querySelectorAll('video')];
  const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
- const cap=phone?3:8;
+ const cap=phone?6:16;
  const playing=()=>vids.filter(v=>!v.paused).length;
  const start=v=>{if(v.dataset.on==='1')return;if(!v.getAttribute('src')){if(!v.dataset.src)return;v.src=v.dataset.src;v.load()}v.dataset.on='1';v.muted=true;v.play().catch(()=>{delete v.dataset.on})};
  if(!gemIO&&'IntersectionObserver'in window){
   gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
    if(e.isIntersecting){if(playing()<cap)start(v)}})},{root:gg,rootMargin:'160px'})}
  vids.forEach(v=>gemIO?gemIO.observe(v):start(v))}
+function warmGrid(i){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
+ if(gg.dataset.s===String(i)&&gg.firstChild){return}
+ const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
+ gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async">`}</div>`}).join('')+'</div>';
+ gg.dataset.s=String(i);gg.style.display='block';gg.classList.add('warm');
+ mosaicLayout(gg.firstChild);
+ gg.querySelectorAll('video').forEach(v=>{v.muted=true;if(!v._mr){v._mr=1;v.addEventListener('loadedmetadata',()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})}});
+ gemPlayVisible();
+ setTimeout(()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2);gemPlayVisible()},700)}
 function takeShow(i){const d=deckEl(i);if(!d)return;
+ warmGrid(i);
  gemOn=true;gemMode='grid';gemIdx=i;
  gv.pause();gv.style.display='none';$('#gemsnd').style.display='none';
- const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
  const gg=$('#gemgrid');
- gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async">`}</div>`}).join('')+'</div>';
- gg.scrollTop=0;gg.style.display='block';mosaicLayout(gg.firstChild);gemSnd=null;
- gg.querySelectorAll('video').forEach(v=>{v.muted=true});gg.querySelectorAll('video').forEach(v=>{if(!v._mr)v._mr=1,v.addEventListener('loadedmetadata',()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})});gemPlayVisible();if(sndPref==='1'){gemAudible();gemSoundLoop()}else{armUnlock()}
+ gg.classList.remove('warm');gg.style.display='block';gg.scrollTop=0;gemSnd=null;
+ const g2=gg.firstChild;if(g2)mosaicLayout(g2);
+ gemPlayVisible();if(sndPref==='1'){gemAudible();gemSoundLoop()}else{armUnlock()}
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
-function takeOff(){const gg=$('#gemgrid');if(gemIO){gemIO.disconnect();gemIO=null}if(gemSndTimer){clearInterval(gemSndTimer);gemSndTimer=null}gemSnd=null;gg.querySelectorAll('video').forEach(v=>{v.pause();delete v.dataset.on});gg.innerHTML='';gg.style.display='none';gg.scrollTop=0;
+function takeOff(){const gg=$('#gemgrid');if(gemSndTimer){clearInterval(gemSndTimer);gemSndTimer=null}gemSnd=null;gg.classList.add('warm');gg.style.display='block';
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function setS(i){if(gemOn){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
  document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
  document.querySelectorAll('#sprev > *').forEach(el=>{const k=+el.dataset.s;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
  fitSvc();const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
+ if(cur===1)warmGrid(i);
  clearTimeout(setS._t);setS._t=setTimeout(()=>{const dd=deckEl(si);if(dd){fitSvc();layoutDeck(si)}},450);
  sync()}
 setInterval(()=>{if(cur!==1||galState!==0||gemOn||modalOpen)return;const d=deckEl(si);if(!d||!d.classList.contains('on'))return;turnDeck(si)},2600);
