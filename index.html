@@ -403,8 +403,8 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   let a=((j-ph)%n+n)%n;if(a>n/2)a-=n;
   const ang=a*step*Math.PI/180;
   const y=Math.round(-R*Math.sin(ang));
-  const sc=Math.max(.45,1-Math.abs(a)*0.17);
-  c.style.opacity=String(Math.max(0,1-Math.abs(a)*0.22));
+  const sc=Math.max(.45,1-Math.abs(a)*0.2);
+  c.style.opacity=String(Math.max(0,1-Math.abs(a)*0.55));
   c.style.zIndex=String(400-Math.abs(a));
   c.style.transform=`translate(-50%,-50%) translateY(calc(var(--dcy,0px) + ${y}px)) scale(${sc})`;
   c.style.pointerEvents=a===0?'auto':'none';c.classList.toggle('front',a===0);
@@ -417,9 +417,11 @@ function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelec
  layoutDeck(i)}
 function mosaicLayout(grid){if(!grid)return;
  const mob=innerWidth<=760,cols=mob?2:4,rows=mob?5:3,gap=mob?8:10;
- const pat=mob?[[2,2],[2,1],[1,1],[1,1],[1,1],[1,1]]:[[2,2],[2,1],[1,2],[1,1],[1,1],[1,1],[1,1]];
+ const M={3:[[2,2],[2,2],[1,2]],4:[[2,2],[2,1],[1,2],[1,2]],5:[[2,2],[2,1],[1,2],[1,1],[1,1]],6:[[2,2],[2,1],[1,1],[1,1],[1,1],[1,1]]};
+ const D={3:[[2,2],[2,1],[1,2]],4:[[2,2],[2,2],[2,1],[1,2]],5:[[2,2],[2,1],[1,2],[1,2],[2,1]],6:[[2,2],[2,1],[1,2],[1,2],[1,1],[1,1]]};
+ const set=mob?M:D,tiles=[...grid.children],pat=set[Math.min(tiles.length,6)]||set[6];
  grid.style.setProperty('--cols',String(cols));grid.style.setProperty('--rows',String(rows));grid.style.gap=gap+'px';
- [...grid.children].forEach((t,k)=>{const q=pat[k];
+ tiles.forEach((t,k)=>{const q=pat[k];
   if(!q){t.style.display='none';return}
   t.style.display='';t.style.gridRow='span '+Math.min(q[0],rows);t.style.gridColumn='span '+Math.min(q[1],cols)})}
 function mosaicProbe(grid){if(!grid)return;
