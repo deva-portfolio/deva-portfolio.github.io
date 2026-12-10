@@ -190,7 +190,8 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
  media: {drive:"FILE_ID"} | {youtube:"VIDEO_ID"} | {img:"assets/photo.jpg"} | {video:"assets/clip.mp4"}
  thumb: optional image path/URL for the card
  Drive files must be shared as "Anyone with the link". */
-const G=(id,w)=>`https://lh3.googleusercontent.com/d/${id}=w${w}`;
+const PHOTO={"1W-kwC-IUcM3EvLklQ0LF69nonVK_8mc8": "assets/photos/1W-kwC-IUcM3EvLklQ0LF69nonVK_8mc8.jpg", "1iFcU3_YhGvP1OYT5-ZsGj5SxTEVQsQX8": "assets/photos/1iFcU3_YhGvP1OYT5-ZsGj5SxTEVQsQX8.jpg", "1IvlnQnsiU9Do3SwXUx03wAhvxzMVTXGz": "assets/photos/1IvlnQnsiU9Do3SwXUx03wAhvxzMVTXGz.jpg", "1CHoS0vA3CpdUlOCtYRXi5SP10ooqDT2j": "assets/photos/1CHoS0vA3CpdUlOCtYRXi5SP10ooqDT2j.jpg", "1cuF2n7xIdXzfl-ZPyKd8pu9754gS3sGG": "assets/photos/1cuF2n7xIdXzfl-ZPyKd8pu9754gS3sGG.jpg", "1uIeuLCfAI80EugDyc027B5vM0Guakhdu": "assets/photos/1uIeuLCfAI80EugDyc027B5vM0Guakhdu.jpg", "1nsa9LICr9TENwOcegVt-QNLo7KaXIvY0": "assets/photos/1nsa9LICr9TENwOcegVt-QNLo7KaXIvY0.jpg", "1bOaYFOB91LBHfRNaB45JOBD4VmOMO_ze": "assets/photos/1bOaYFOB91LBHfRNaB45JOBD4VmOMO_ze.jpg"};
+const G=(id,w)=>PHOTO[id]||`https://lh3.googleusercontent.com/d/${id}=w${w}`;
 const PROJECTS=[
  {title:"Reel",type:"reels",v:1,media:{drive:"1-7dNeuQ5uLRlMKGMlaJoCQYFZYzy-FUy"},thumb:G("1-7dNeuQ5uLRlMKGMlaJoCQYFZYzy-FUy",800)},
  {title:"Promo 01",type:"promo",media:{drive:"1C7s97rawlArLJ3T4Xsq47xdmZcbPatNj"},thumb:G("1C7s97rawlArLJ3T4Xsq47xdmZcbPatNj",800)},
@@ -360,7 +361,7 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.join(',')}">${it.slice(0,8).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,8).join(',')}">${it.slice(0,8).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
@@ -429,46 +430,47 @@ function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelec
  d.dataset.ph=((+d.dataset.ph||0)+1)%cards.length;
  layoutDeck(i)}
 function mosaicLayout(grid){if(!grid)return;
- const mob=innerWidth<=760,H=grid.clientHeight||(innerHeight-28),W=grid.clientWidth||innerWidth,gap=mob?8:10;
+ let G=grid;
+ if(!(G.classList&&G.classList.contains('gcols'))){G=G.querySelector('.gcols')||G}
+ const mob=innerWidth<=760,H=grid.clientHeight||(innerHeight-28),W=grid.clientWidth||innerWidth;
  const deck=grid.closest('.deck')||document.querySelector('#sprev .deck.on');
- const baseR=deck?(+deck.dataset.ar||0.5625):0.5625;
- [...grid.querySelectorAll('.gcol')].forEach(c=>{while(c.firstChild)grid.appendChild(c.firstChild);c.remove()});
- const allT=[...grid.children].filter(t=>t.classList.contains('gt'));
+ const R=deck?(+deck.dataset.ar||0.5625):0.5625;
+ const g=Math.max(4,Math.min(14,Math.round(W*0.009)));
+ [...G.querySelectorAll('.gcol')].forEach(c=>{while(c.firstChild)G.appendChild(c.firstChild);c.remove()});
+ const allT=[...G.children].filter(t=>t.classList.contains('gt'));
  if(!allT.length)return;
- const capT=8;
- allT.forEach((t,k)=>{if(k>=capT)t.style.display='none'});
- const tiles=allT.slice(0,capT);
- tiles.forEach(t=>{t.style.display='';const m=t.querySelector('video,img');let r=+t.dataset.r||0;
-  if(!r&&m){if(m.tagName==='VIDEO')r=m.videoWidth?m.videoWidth/m.videoHeight:0;else r=m.naturalWidth?m.naturalWidth/m.naturalHeight:0}
-  if(!r)r=baseR;t.dataset.r=String(r)});
- const rs=c=>c.reduce((a,x)=>a+1/(+x.dataset.r),0);
- const wf=c=>H/rs(c);
- const place=nc=>{const cols=Array.from({length:nc},()=>[]);
-  [...tiles].sort((a,b)=>1/(+a.dataset.r)-1/(+b.dataset.r)).forEach(t=>{
-   let bi=0,bv=1e9;cols.forEach((c,i)=>{const v=rs(c)+1/(+t.dataset.r);if(v<bv){bv=v;bi=i}});cols[bi].push(t)});
-  return cols};
+ const capT=7;
+ allT.forEach((t,k)=>{t.style.display=k<capT?'':'none'});
+ const tiles=allT.slice(0,capT),n=tiles.length;
  let best=null;
- for(let nc=2;nc<=Math.min(5,tiles.length);nc++){
-  const cols=place(nc),tot=cols.reduce((a,c)=>a+wf(c),0)+(nc-1)*gap;
-  if(!isFinite(tot)||tot<=0)continue;
-  const sc=W/tot,score=Math.abs(Math.log(sc));
-  if(!best||score<best.score)best={cols,sc,score}}
- if(!best)return;
- const cols=best.cols,sc=Math.min(1.35,best.sc);
- const minW=Math.min(...cols.map(c=>wf(c)*sc));const gut=Math.max(3,Math.min(16,Math.round(minW*0.025)));
- const spread=W*1.0>0;
- cols.forEach(c=>{
-  const col=document.createElement('div');col.className='gcol';
-  const cw=Math.max(36,Math.round(wf(c)*sc));
-  col.style.flex='0 0 '+cw+'px';col.style.width=cw+'px';
-  const hs=c.map(t=>Math.round(cw/(+t.dataset.r)));
-  const used=hs.reduce((a,b)=>a+b,0);
-  const g=c.length>1?gut:0;
-  col.style.gap=g+'px';col.style.justifyContent='center';
-  c.forEach((t,k)=>{t.style.width='100%';t.style.height=hs[k]+'px';t.style.flex='0 0 '+hs[k]+'px';col.appendChild(t)});
-  grid.appendChild(col)});
- grid.style.display='flex';grid.style.gap=gut+'px';grid.style.alignItems='stretch';
- grid.style.justifyContent='space-between'}
+ const walk=(i,cnt)=>{if(i>=n){
+   if(cnt.length<2)return;
+   const hs=cnt.map(m=>(W-(m-1)*g)/m/R);
+   const T=hs.reduce((a,b)=>a+b,0)+(cnt.length-1)*g;
+   const k=Math.min(1,H/T);
+   const mx=Math.max.apply(null,hs),mn=Math.min.apply(null,hs);
+   const minW=(W-(Math.max.apply(null,cnt)-1)*g)/Math.max.apply(null,cnt);
+   let sc=Math.abs(Math.log(k))*4+(T<H?((H-T)/H)*4:0);
+   if(minW<(mob?W/6:W/9))sc+=1.2;
+   if(mx/mn<1.6)sc+=0.6;
+   if(n<5)sc+=0.45;
+   if(cnt.length>4)sc+=0.1*(cnt.length-4);
+   if(!best||sc<best.sc)best={cnt:cnt.slice(),hs:hs,T:T,k:k,sc:sc};
+   return}
+  for(let m=1;m<=3;m++){if(n-i<m)break;cnt.push(m);walk(i+m,cnt);cnt.pop()}};
+ if(n>1)walk(1,[1]);
+ if(!best){const h=(W/R);tiles.forEach(t=>{t.style.width=W+'px';t.style.height=Math.round(h)+'px'});return}
+ let p=0;
+ const rows=best.cnt.map(m=>{const r=tiles.slice(p,p+m);p+=m;return r});
+ rows.forEach((row,j)=>{const el=document.createElement('div');el.className='gcol';
+  const h=Math.max(40,Math.round(best.hs[j]*best.k));
+  el.style.flex='0 0 '+h+'px';el.style.height=h+'px';el.style.display='flex';el.style.flexDirection='row';
+  el.style.gap=g+'px';el.style.justifyContent='space-between';el.style.alignItems='stretch';
+  row.forEach(t=>{const w=Math.round(h*R);t.style.width=w+'px';t.style.height='100%';t.style.flex='0 0 '+w+'px';el.appendChild(t)});
+  G.appendChild(el)});
+ G.style.display='flex';G.style.flexDirection='column';G.style.alignItems='stretch';
+ G.style.justifyContent='center';G.style.gap=g+'px';G.style.overflow='hidden';
+}
 function mosaicProbe(grid){if(!grid)return;
  [...grid.children].forEach(t=>{if(t.dataset.ar)return;
   const im=t.querySelector('img'),v=t.querySelector('video');
