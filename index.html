@@ -125,7 +125,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 #gemgrid .gcol{display:flex;flex-direction:column;height:100%;min-width:0;flex:0 0 auto}
 #gemgrid .gt{position:relative;cursor:pointer;overflow:hidden;border-radius:10px;background:#16161a}
 #gemgrid .gt video,#gemgrid .gt img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
-#gemgrid .gt.audible::after{content:"♪";position:absolute;right:8px;top:8px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.5);color:rgba(255,255,255,.8);font-size:11px;display:flex;align-items:center;justify-content:center}
+
 #gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
 @media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
@@ -470,17 +470,12 @@ function mosaicProbe(grid){if(!grid)return;
   p.onload=set;p.onerror=()=>{t.dataset.ar='1'};p.src=url;
   if(p.complete)set()});
  mosaicLayout(grid)}
-let gemSnd=null,gemSndTimer=null;
-function gemAudible(){const gg=$('#gemgrid');if(!gg)return;
- const vids=[...gg.querySelectorAll('video')].filter(v=>v.style.display!=='none');
- if(!vids.length)return;
- if(gemSnd&&vids.includes(gemSnd)&&!gemSnd.muted)return;
- if(gemSnd){gemSnd.muted=true;gemSnd.closest('.gt').classList.remove('audible')}
- const pick=vids[Math.floor(Math.random()*vids.length)];
- pick.muted=false;pick.play().catch(()=>{pick.muted=true});
- pick.closest('.gt').classList.add('audible');gemSnd=pick}
-function gemSoundLoop(){if(gemSndTimer)clearInterval(gemSndTimer);
- gemSndTimer=setInterval(()=>{if(!gemOn||gemMode!=='grid'){clearInterval(gemSndTimer);gemSndTimer=null;return}gemAudible()},9000)}
+let gemSnd=null;
+function gemMuteAll(){document.querySelectorAll('#gemgrid .gt video').forEach(v=>{v.muted=true})}
+function gemSolo(t){const v=t&&t.querySelector('video');if(!v)return;
+ document.querySelectorAll('#gemgrid .gt video').forEach(o=>{if(o!==v)o.muted=true});
+ v.muted=false;if(v.paused)v.play().catch(()=>{v.muted=true})}
+function gemUnlock(){}
 function gemUnlock(){try{if(sessionStorage.getItem('gemSnd')!=='1')return}catch(e){return}
  if(gemOn&&gemMode==='grid'){gemAudible();gemSoundLoop()}}
 let gemIO=null;
@@ -499,6 +494,10 @@ function warmGrid(i){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
  const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
  gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async">`}</div>`}).join('')+'</div>';
  gg.dataset.s=String(i);gg.style.display='block';gg.classList.add('warm');
+ gg.querySelectorAll('.gt').forEach(t=>{
+  if(t._snd)return;t._snd=1;
+  if(matchMedia('(hover:hover)').matches){t.addEventListener('pointerenter',()=>gemSolo(t));t.addEventListener('pointerleave',()=>{const v=t.querySelector('video');if(v)v.muted=true})}
+  t.addEventListener('pointerdown',()=>gemSolo(t));});
  mosaicLayout(gg.firstChild);
  gg.querySelectorAll('video').forEach(v=>{v.muted=true;if(!v._mr){v._mr=1;v.addEventListener('loadedmetadata',()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})}});
  gemPlayVisible();
@@ -510,7 +509,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;
  const gg=$('#gemgrid');
  gg.classList.remove('warm');gg.style.display='block';gg.scrollTop=0;gemSnd=null;
  const g2=gg.firstChild;if(g2)mosaicLayout(g2);
- gemPlayVisible();if(sndPref==='1'){gemAudible();gemSoundLoop()}else{armUnlock()}
+ gemPlayVisible();gemMuteAll()
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
 function takeOff(){const gg=$('#gemgrid');if(gemSndTimer){clearInterval(gemSndTimer);gemSndTimer=null}gemSnd=null;gg.classList.add('warm');gg.style.display='block';
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
