@@ -118,15 +118,35 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .deck .dc{position:absolute;top:50%;left:50%;margin:0;cursor:pointer;border-radius:var(--dcr,26px);overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .85s cubic-bezier(.34,.06,.2,1),opacity .55s ease,filter .55s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
 .deck .dc video,.deck .dc img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#101014}
 .fx{position:relative}
+@property --g1x{syntax:'<percentage>';inherits:false;initial-value:18%}
+@property --g1y{syntax:'<percentage>';inherits:false;initial-value:28%}
+@property --g2x{syntax:'<percentage>';inherits:false;initial-value:78%}
+@property --g2y{syntax:'<percentage>';inherits:false;initial-value:18%}
+@property --g3x{syntax:'<percentage>';inherits:false;initial-value:62%}
+@property --g3y{syntax:'<percentage>';inherits:false;initial-value:82%}
+@property --g4x{syntax:'<percentage>';inherits:false;initial-value:8%}
+@property --g4y{syntax:'<percentage>';inherits:false;initial-value:88%}
+@keyframes fxMesh{
+ 0%{--g1x:18%;--g1y:28%;--g2x:78%;--g2y:18%;--g3x:62%;--g3y:82%;--g4x:8%;--g4y:88%}
+ 50%{--g1x:44%;--g1y:62%;--g2x:58%;--g2y:40%;--g3x:28%;--g3y:52%;--g4x:38%;--g4y:34%}
+ 100%{--g1x:18%;--g1y:28%;--g2x:78%;--g2y:18%;--g3x:62%;--g3y:82%;--g4x:8%;--g4y:88%}}
 .fx-layer{position:absolute;inset:0;display:block;pointer-events:none;z-index:2;
- background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.85'/></svg>"),linear-gradient(100deg,#ff5560 0%,#ffffff 22%,#ff2f3d 44%,#ffffff 66%,#ff5560 100%);
- background-size:150px 150px,260% 100%;background-position:0 0,var(--fxp,10%) 0;background-blend-mode:overlay,normal;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='192' height='192' filter='url(%23n)' opacity='0.9'/></svg>"),
+  radial-gradient(58% 82% at var(--g1x,18%) var(--g1y,28%),#ff6a3d 0%,rgba(255,106,61,0) 62%),
+  radial-gradient(64% 90% at var(--g2x,78%) var(--g2y,18%),#ffb347 0%,rgba(255,179,71,0) 64%),
+  radial-gradient(72% 88% at var(--g3x,62%) var(--g3y,82%),#e11d2e 0%,rgba(225,29,46,0) 66%),
+  radial-gradient(62% 80% at var(--g4x,8%) var(--g4y,88%),#7a1220 0%,rgba(122,18,32,0) 62%),
+  linear-gradient(96deg,#e11d2e 0%,#ff6a3d 48%,#e11d2e 100%);
+ background-size:192px 192px,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%;
+ background-blend-mode:overlay,normal,normal,normal,normal,normal;
+ animation:fxMesh 14s ease-in-out infinite alternate;animation-play-state:paused;
  -webkit-background-clip:text;background-clip:text;
- -webkit-mask-image:radial-gradient(circle var(--fxr,150px) at var(--mx,50%) var(--my,40%),#000 0%,rgba(0,0,0,.8) 36%,transparent 70%);
- mask-image:radial-gradient(circle var(--fxr,150px) at var(--mx,50%) var(--my,40%),#000 0%,rgba(0,0,0,.8) 36%,transparent 70%);
- opacity:0;transition:opacity .4s ease}
+ -webkit-mask-image:radial-gradient(circle var(--fxr,0px) at var(--mx,50%) var(--my,50%),#000 0%,#000 34%,rgba(0,0,0,.65) 58%,rgba(0,0,0,.2) 76%,transparent 88%);
+ mask-image:radial-gradient(circle var(--fxr,0px) at var(--mx,50%) var(--my,50%),#000 0%,#000 34%,rgba(0,0,0,.65) 58%,rgba(0,0,0,.2) 76%,transparent 88%);
+ opacity:0;transition:opacity .35s ease}
 .fx-layer,.fx-layer *{color:transparent!important;-webkit-text-fill-color:transparent!important}
-.fx.fx-on .fx-layer{opacity:1}
+.fx.fx-on .fx-layer{opacity:1;animation-play-state:running}
+@media (prefers-reduced-motion:reduce){.fx-layer{animation:none}}
 .deck .dc b{position:absolute;left:12px;bottom:10px;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 2px 10px #000}
 .deck .dc video,.deck .dc img{transition:filter .3s ease}
 .deck .dc.front:hover video,.deck .dc.front:hover img{filter:brightness(1.07)}
@@ -661,31 +681,35 @@ const h=NAMES.map(n=>n.toLowerCase()).indexOf(location.hash.slice(1));go(h>0?h:0
 setTimeout(()=>$('#wa').classList.add('hi'),3000);setTimeout(()=>$('#wa').classList.remove('hi'),9000);
 (function fxInit(){
  const els=[...document.querySelectorAll('.fx')];
- els.forEach(el=>{const l=document.createElement('span');l.className='fx-layer';l.setAttribute('aria-hidden','true');l.innerHTML=el.innerHTML;el.appendChild(l)});
- let tx=0,ty=0,moved=0,idle=true;
- addEventListener('pointermove',e=>{
-  for(const el of els){
-   const r=el.getBoundingClientRect();
-   if(!r.width||r.bottom<0||r.top>innerHeight)continue;
-   if(e.clientX<r.left-80||e.clientX>r.right+80||e.clientY<r.top-80||e.clientY>r.bottom+80)continue;
-   el.style.setProperty('--mx',Math.round(e.clientX-r.left)+'px');
-   el.style.setProperty('--my',Math.round(e.clientY-r.top)+'px');
-   el.style.setProperty('--fxr',Math.round(Math.max(110,Math.min(240,r.width*0.34)))+'px');
-   el.classList.add('fx-on');
+ const R=(w)=>Math.min(180,Math.max(90,w*0.15));
+ els.forEach(el=>{const l=document.createElement('span');l.className='fx-layer';l.setAttribute('aria-hidden','true');l.innerHTML=el.innerHTML;el.appendChild(l);
+  const s={x:0,y:0,r:0,tx:0,ty:0,tr:0,vx:0,vy:0,vr:0};
+  el._fx=s;
+  const to=e=>{const r=el.getBoundingClientRect();s.tx=e.clientX-r.left;s.ty=e.clientY-r.top;return r};
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;const r=to(e);s.tr=R(r.width);el.classList.add('fx-on')});
+  el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;to(e);if(!s.tr){const r=el.getBoundingClientRect();s.tr=R(r.width);el.classList.add('fx-on')}},{passive:true});
+  el.addEventListener('pointerleave',()=>{s.tr=0});
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];if(!t)return;const r=to(t);s.tr=R(r.width);el.classList.add('fx-on')},{passive:true});
+  el.addEventListener('touchmove',e=>{const t=e.touches[0];if(t)to(t)},{passive:true});
+  el.addEventListener('touchend',()=>{s.tr=0},{passive:true});
+ });
+ let last=performance.now();
+ const step=(now)=>{
+  let dt=(now-last)/1000;last=now;
+  if(dt>0.05)dt=0.05;
+  for(const el of els){const s=el._fx;if(!s)continue;
+   if(Math.abs(s.x-s.tx)<0.2&&Math.abs(s.y-s.ty)<0.2&&Math.abs(s.r-s.tr)<0.4&&Math.abs(s.vx)+Math.abs(s.vy)+Math.abs(s.vr)<0.5){continue}
+   const K1=280,D1=32,M1=0.55,K2=160,D2=24,M2=0.8;
+   s.vx+=((K1*(s.tx-s.x)-D1*s.vx)/M1)*dt;s.x+=s.vx*dt;
+   s.vy+=((K1*(s.ty-s.y)-D1*s.vy)/M1)*dt;s.y+=s.vy*dt;
+   s.vr+=((K2*(s.tr-s.r)-D2*s.vr)/M2)*dt;s.r+=s.vr*dt;
+   if(s.r<0.3&&s.tr===0){s.r=0;s.vr=0}
+   el.style.setProperty('--mx',s.x.toFixed(1)+'px');
+   el.style.setProperty('--my',s.y.toFixed(1)+'px');
+   el.style.setProperty('--fxr',Math.max(0,s.r).toFixed(1)+'px');
   }
-  moved=performance.now();idle=false;
- },{passive:true});
- const loop=t=>{
-  if(performance.now()-moved>1400||innerWidth<=760){
-   const el=els.find(e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});
-   if(el){const r=el.getBoundingClientRect();const k=t/1000;
-    el.style.setProperty('--mx',Math.round(r.width*(0.5+0.34*Math.sin(k*0.55)))+'px');
-    el.style.setProperty('--my',Math.round(r.height*(0.5+0.3*Math.sin(k*0.9+1)))+'px');
-    el.style.setProperty('--fxr',Math.round(Math.max(110,Math.min(240,r.width*0.34)))+'px');
-    el.classList.add('fx-on');}
-  }
-  requestAnimationFrame(loop)};
- requestAnimationFrame(loop);
+  requestAnimationFrame(step)};
+ requestAnimationFrame(step);
 })();
 </script>
 </body>
