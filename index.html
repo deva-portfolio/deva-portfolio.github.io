@@ -100,6 +100,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 .pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.pv.ready{opacity:1}
 .card:hover .play{background:var(--acc)}
 .svc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:center}
+#services{padding:100px 5vw 20px}
 #sprev{position:relative;height:56vh;overflow:hidden}
 .pv-pane{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;opacity:0;transform:translateY(50px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .pv-pane.on{opacity:1;transform:none;pointer-events:auto}.pv-pane.past{transform:translateY(-50px)}
@@ -115,8 +116,8 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 .deck .dc{position:absolute;top:50%;left:50%;margin:0;cursor:pointer;transition:transform .45s cubic-bezier(.15,.85,.2,1),opacity .4s ease;will-change:transform}
 .deck .dc video,.deck .dc img{display:block;width:auto;height:auto;max-width:var(--dcw,50%);max-height:var(--dch,52vh);border-radius:14px;border:1px solid var(--line);background:#16161a}
 .deck .dc b{position:absolute;left:12px;bottom:10px;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 2px 10px #000}
-.deck .dc.front{-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 78%,rgba(255,255,255,.10))}
-.deck .dc.out{transform:translate(-50%,-50%) translateY(calc(var(--dcy,0px) - (var(--dch,40vh) + 24px)))!important;-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 78%,rgba(255,255,255,.10))}
+.deck .dc.front{-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 80%,rgba(255,255,255,.12))}
+.deck .dc.out{transform:translate(-50%,-50%) translateY(calc(var(--dcy,0px) - (var(--dch,40vh) + 24px)))!important;-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 80%,rgba(255,255,255,.12))}
 #gemgrid{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px;scrollbar-width:thin}
 #gemgrid .gcols{column-count:4;column-gap:10px}
 #gemgrid .gt{break-inside:avoid;margin:0 0 10px;position:relative;cursor:pointer}
@@ -382,25 +383,27 @@ function deckRatio(d){const c=d.querySelector('.dc.front')||d.querySelector('.dc
  if(v&&v.poster){const pi=d._pi||(d._pi=new Image());if(pi.getAttribute('src')!==v.poster)pi.src=v.poster;if(pi.complete&&pi.naturalWidth)return pi.naturalWidth/pi.naturalHeight}
  return +(d.dataset.ar||0.5625)}
 function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(!st)return;
- const mob=innerWidth<=760,peek=mob?8:12;
+ const mob=innerWidth<=760,peek=mob?20:26,vis=4;
  const panel=st.closest('.panel'),cs=getComputedStyle(panel);
  const tag=panel.querySelector('.tag'),tagH=tag?tag.getBoundingClientRect().height+14:0;
  const avail=panel.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-tagH;
- const copyEl=$('#svc'),copyH=mob?(copyEl?copyEl.offsetHeight+8:0):0;
- const budget=Math.max(200,avail-copyH),W=st.clientWidth||300,ratio=deckRatio(d);
- const cap=Math.round(innerHeight*(mob?0.56:0.76));
- let ch=Math.min(cap,Math.round((budget-(4*peek+20))/1.22));ch=Math.max(120,ch);
- let cw=Math.round(ch*ratio);const wide=Math.round(W*0.94);
+ const copyEl=$('#svc'),copyH=mob?(copyEl?copyEl.offsetHeight+6:0):0;
+ const budget=Math.max(220,avail-copyH),W=st.clientWidth||300,ratio=deckRatio(d);
+ const padTop=vis*peek+10;
+ const capH=Math.round(innerHeight*(mob?0.6:0.8));
+ let ch=Math.min(capH,Math.round((budget-padTop-8)/1.2));ch=Math.max(140,ch);
+ let cw=Math.round(ch*ratio);
+ const wide=Math.round(W*(ratio<1?0.66:0.94));
  if(cw>wide){cw=wide;ch=Math.round(cw/ratio)}
- const padTop=4*peek+10,padBot=Math.round(ch*0.22)+10;
+ const padBot=Math.round(ch*0.2)+8;
  d.dataset.peek=String(peek);
  d.style.setProperty('--dcw',cw+'px');d.style.setProperty('--dch',ch+'px');
  d.style.setProperty('--dcy',Math.round((padBot-padTop)/2)+'px');
- st.style.height=(ch+padTop+padBot)+'px'}
+ st.style.height=(padTop+ch+padBot)+'px'}
 function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);const cards=[...d.querySelectorAll('.dc')];const n=cards.length;const r=+d.dataset.r||0;const peek=+(d.dataset.peek||12);
  cards.forEach((c,j)=>{const pos=(j-r+n*2)%n,out=c.classList.contains('out');
   if(!out){c.style.zIndex=String(300-pos);c.style.opacity=pos<5?'1':'0';
-   c.style.transform=`translate(-50%,-50%) translateY(calc(var(--dcy,0px) + ${-pos*peek}px)) scale(${1-pos*0.06})`}
+   c.style.transform=`translate(-50%,-50%) translateY(calc(var(--dcy,0px) + ${-pos*peek}px)) scale(${1-pos*0.075})`}
   c.style.pointerEvents=(pos===0&&!out)?'auto':'none';c.classList.toggle('front',pos===0&&!out);
   const v=c.querySelector('video');if(!v)return;
   if(pos===0&&!out){if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;v.play().catch(()=>{});
