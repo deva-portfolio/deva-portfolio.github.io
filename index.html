@@ -366,7 +366,7 @@ function sndLabel(){const b=$('#gemsnd');if(!b)return;b.textContent=gv.muted?'So
 let armed=false;
 function armUnlock(){if(armed||sndPref==='1')return;armed=true;
  const evs=['pointerdown','touchstart','touchend','click','keydown'];
- const fire=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#gemsnd'))return;evs.forEach(e=>removeEventListener(e,fire,true));armed=false;remember('1');gv.muted=false;if(typeof gemUnlock==='function')gemUnlock();sndLabel();const p=gv.play();if(p&&p.catch)p.catch(()=>{})};
+ const fire=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#gemsnd'))return;evs.forEach(e=>removeEventListener(e,fire,true));armed=false;remember('1');gv.muted=false;if(typeof gemUnlock==='function')gemUnlock();sndLabel();if(!(gemOn&&gemMode==='grid')){const p=gv.play();if(p&&p.catch)p.catch(()=>{})}};
  evs.forEach(e=>addEventListener(e,fire,{capture:true,passive:true}))}
 function gemShow(on){
  gemOn=on;
@@ -465,7 +465,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;
  const gg=$('#gemgrid');
  gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline autoplay preload="auto"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}</div>`}).join('')+'</div>';
  gg.scrollTop=0;gg.style.display='block';mosaicLayout(gg.firstChild);gemSnd=null;
- gg.querySelectorAll('video').forEach(v=>{v.muted=true});gemPlayVisible();
+ gg.querySelectorAll('video').forEach(v=>{v.muted=true});gemPlayVisible();if(sndPref==='1'){gemAudible();gemSoundLoop()}else{armUnlock()}
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
 function takeOff(){const gg=$('#gemgrid');if(gemIO){gemIO.disconnect();gemIO=null}if(gemSndTimer){clearInterval(gemSndTimer);gemSndTimer=null}gemSnd=null;gg.querySelectorAll('video').forEach(v=>{v.pause();delete v.dataset.on});gg.innerHTML='';gg.style.display='none';gg.scrollTop=0;
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
