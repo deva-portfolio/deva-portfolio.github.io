@@ -407,8 +407,9 @@ function deckMode(d){return (+(d.dataset.ar||0.5625))<1?'stack':'wide'}
 function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(!st)return;
  const W=st.clientWidth||300,boxH=st.clientHeight||400,mode=deckMode(d);
  const AR=+(d.dataset.ar||0.5625);
- let ch=Math.round(boxH*(mode==='stack'?0.88:0.80)),cw=Math.round(ch*AR);
- const mw=Math.round(W*0.94);
+ const wide=matchMedia('(min-width:900px)').matches;
+ let ch=Math.round(boxH*(mode==='stack'?(wide?0.64:0.78):(wide?0.72:0.80))),cw=Math.round(ch*AR);
+ const mw=Math.round(W*(wide?0.86:0.94));
  if(cw>mw){cw=mw;ch=Math.round(cw/AR)}
  ch=Math.max(140,ch);cw=Math.max(80,cw);
  d.dataset.peek=String(mode==='stack'?16:15);
@@ -589,7 +590,7 @@ function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();els
 function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
  clearTimeout(d._flipT);const tok=(d._ftok=(d._ftok||0)+1);
  const go=()=>{if(d._ftok!==tok)return;if(+d.dataset.s!==si)return;if(cur!==1||galState!==0||gemOn||modalOpen||!d.classList.contains('on')){d._flipT=setTimeout(go,500);return}turnDeck(i)};
- d._flipT=setTimeout(go,3000);
+ d._flipT=setTimeout(go,5000);
  const ph=((+d.dataset.ph||0)%cards.length+cards.length)%cards.length;
  const v=cards[ph]&&cards[ph].querySelector('video');
  if(v){if(v._fe)v.removeEventListener('ended',v._fe);v._fe=()=>go();v.addEventListener('ended',v._fe,{once:true})}}
