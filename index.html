@@ -56,9 +56,9 @@ body.contact-on header{opacity:0;pointer-events:none}
 body.gem-on #count,body.gem-on #hint{opacity:0}
 body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:none}
 #wa{transition:opacity .45s ease,transform .45s ease}
-#gem{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity .55s ease}
+#gem{position:fixed;inset:0;z-index:30;background:#0a0a0b;opacity:0;pointer-events:none;transition:opacity .55s ease}
 #gem.on{opacity:1;pointer-events:auto}
-#gem video{width:100%;height:100%;object-fit:cover;object-position:center center;display:block}
+#gem video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
 #gemsnd{position:absolute;right:28px;bottom:28px;z-index:31;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
 #gemsnd:hover{background:rgba(0,0,0,.7)}
 #count{position:fixed;bottom:22px;right:110px;z-index:20;font-size:12px;letter-spacing:.25em;color:var(--mut)}
@@ -109,19 +109,19 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 .card.vert{aspect-ratio:9/16}
 .pv-pane .card.vert{height:100%;width:auto;aspect-ratio:9/16;max-height:100%;max-width:100%;justify-self:center;align-self:center;grid-row:auto}
 #sprev{transition:height .5s ease}
-.gal{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(50px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
-.gal.on{opacity:1;transform:none;pointer-events:auto}
-.gal.past{transform:translateY(-50px)}
-.gal:not(.open) .card{position:absolute;top:50%;left:50%;width:100%;aspect-ratio:16/9;opacity:0;pointer-events:none;backface-visibility:hidden;transform:translate(-50%,-50%) rotateY(-75deg);transition:opacity .45s,transform .7s cubic-bezier(.2,.8,.2,1)}
-.gal:not(.open) .card.vert{width:auto;height:100%;aspect-ratio:9/16;max-width:100%}
-.gal:not(.open) .card.live{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
-.gal:not(.open) .card.live:hover{transform:translate(-50%,-50%) scale(1.01)}
-.gal.open{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin}
-.gal.open .card{position:relative;top:auto;left:auto;width:100%;height:auto;aspect-ratio:16/10;opacity:1;pointer-events:auto;transform:none}
-.gal.open .card.vert{aspect-ratio:9/16;width:100%;height:auto}
-.gal.open .card:hover{transform:translateY(-4px)}
-#sprev.tall{height:58vh}
-@media(max-width:760px){#sprev.tall{height:56vh}.gal.open{grid-template-columns:repeat(2,1fr);gap:10px}}
+.deck{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(50px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.deck.on{opacity:1;transform:none;pointer-events:auto}
+.deck.past{transform:translateY(-50px)}
+.deck .dc{position:absolute;top:50%;left:50%;margin:0;cursor:pointer;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s;will-change:transform}
+.deck .dc video,.deck .dc img{display:block;width:auto;height:auto;max-width:100%;max-height:52vh;border-radius:12px;border:1px solid var(--line);background:#16161a}
+.deck .dc b{position:absolute;left:12px;bottom:10px;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 2px 10px #000}
+.deck .dc.front{-webkit-box-reflect:below 10px linear-gradient(to bottom,transparent 62%,rgba(255,255,255,.10))}
+.deck .dc.out{transform:translate(-50%,-165%) scale(.92)!important;opacity:0}
+#gemgrid{position:absolute;inset:0;display:none;overflow-y:auto;overscroll-behavior:contain;column-count:4;column-gap:10px;padding:14px;scrollbar-width:thin}
+#gemgrid .gt{break-inside:avoid;margin:0 0 10px;position:relative;cursor:pointer}
+#gemgrid .gt video,#gemgrid .gt img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+#gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
+@media(max-width:760px){#gemgrid{column-count:2;column-gap:8px;padding:10px}.deck .dc video,.deck .dc img{max-height:40vh}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#fff;color:#111;padding:10px 18px;border-radius:30px;font:500 14px var(--f);opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -148,8 +148,8 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 
   <section class="panel" id="services">
     <div class="tag">What I do</div>
-    <div class="svc-layout"><div><div class="svcwrap" id="svc"></div><div id="sprog"></div><div class="svc-hint">Scroll to explore services</div></div><div id="sprev"></div></div>
-    <div id="gem"><video id="gemv" muted loop playsinline preload="none" disablepictureinpicture oncontextmenu="return false"></video><button id="gemsnd" aria-label="Turn sound on">Sound off</button></div>
+    <div class="svc-layout"><div><div class="svcwrap" id="svc"></div></div><div id="sprev"></div></div>
+    <div id="gem"><div id="gemgrid"></div><video id="gemv" muted loop playsinline preload="none" disablepictureinpicture oncontextmenu="return false"></video><button id="gemsnd" aria-label="Turn sound on">Sound off</button></div>
   </section>
 
   <section class="panel" id="about">
@@ -206,13 +206,122 @@ const PROJECTS=[
  {title:"Photography 10",type:"photo",media:{img:G("1hUNqML4C5CHSX-yTNNxJyCBEaWOREaiG",1800)},thumb:G("1hUNqML4C5CHSX-yTNNxJyCBEaWOREaiG",700)},
  {title:"Photography 11",type:"photo",media:{img:G("1etae2Q-r-n9XdLU3UbmhVZjggXRYPbS8",1800)},thumb:G("1etae2Q-r-n9XdLU3UbmhVZjggXRYPbS8",700)},
  {title:"Photography 12",type:"photo",media:{img:G("1iJ-LSIQXZckD0eVW_0BN4S-ZUDSDz8by",1800)},thumb:G("1iJ-LSIQXZckD0eVW_0BN4S-ZUDSDz8by",700)},
+{title:"Christmas",type:"reels",v:1,media:{drive:"1Gnr8vsp4F6aVKIK2v5G-wgzDZtdRNmHV"},thumb:G("1Gnr8vsp4F6aVKIK2v5G-wgzDZtdRNmHV",800)},
+{title:"Summer Vibes",type:"reels",v:1,media:{drive:"1LQ_zAFv6dP8G1EgxvlBOai5UQx2bnMjb"},thumb:G("1LQ_zAFv6dP8G1EgxvlBOai5UQx2bnMjb",800)},
+{title:"Suhur Reel",type:"reels",v:1,media:{drive:"19RjDC_ueOz2ujDKMeRX2JBvTTD4Z5P45"},thumb:G("19RjDC_ueOz2ujDKMeRX2JBvTTD4Z5P45",800)},
+{title:"AIO",type:"promo",media:{drive:"1z7BI9HICpH48Aj_OyV4m71myDvHtizQz"},thumb:G("1z7BI9HICpH48Aj_OyV4m71myDvHtizQz",800)},
+{title:"ICT 2025",type:"promo",media:{drive:"18GvfFGBzmcOL8rOxH7B6TOG17G3ZTFK8"},thumb:G("18GvfFGBzmcOL8rOxH7B6TOG17G3ZTFK8",800)},
+{title:"ICT 2024",type:"promo",media:{drive:"150myXaXG2LEOhrrE_Ok2Mabw-i3EUF0Y"},thumb:G("150myXaXG2LEOhrrE_Ok2Mabw-i3EUF0Y",800)},
+{title:"Souhor 2024",type:"promo",media:{drive:"158EqxVPFdKhw0REhUlZYRraIKUwDPduc"},thumb:G("158EqxVPFdKhw0REhUlZYRraIKUwDPduc",800)},
+{title:"S&F 2024",type:"promo",media:{drive:"1e881Wp3i7iK8niTddw-F4EmYl4LL8R18"},thumb:G("1e881Wp3i7iK8niTddw-F4EmYl4LL8R18",800)},
+{title:"S&F 2025",type:"promo",media:{drive:"1-jhLcKrFlw4MdDHJFGa2YPi4f2nvhy3C"},thumb:G("1-jhLcKrFlw4MdDHJFGa2YPi4f2nvhy3C",800)},
+{title:"Souhor 2025",type:"promo",media:{drive:"1Kt9c1PJFI_dicDiBy4vk3d-88rTXmxeJ"},thumb:G("1Kt9c1PJFI_dicDiBy4vk3d-88rTXmxeJ",800)},
+{title:"IDC Samah",type:"promo",media:{drive:"12zrX6dij7E_D12DGfqTIzrPfVHFBUVb5"},thumb:G("12zrX6dij7E_D12DGfqTIzrPfVHFBUVb5",800)},
+{title:"El Malahy",type:"promo",media:{drive:"1Tl-GOhQZ2awHKJ91dR3QZtfgb56qpJJh"},thumb:G("1Tl-GOhQZ2awHKJ91dR3QZtfgb56qpJJh",800)},
+{title:"Noran",type:"promo",media:{drive:"1ApqMopa-Q_UQ6wkv-AN5kTt2k8R1AKS9"},thumb:G("1ApqMopa-Q_UQ6wkv-AN5kTt2k8R1AKS9",800)},
+{title:"Aydi 01",type:"photo",media:{img:G("1PDSIlJWRbkQOTkWsQr5n7qKSfjALG17h",1800)},thumb:G("1PDSIlJWRbkQOTkWsQr5n7qKSfjALG17h",700)},
+{title:"Aydi 02",type:"photo",media:{img:G("1qbGgETkqh46r2H5ft9GOzSE7bkQ6nNER",1800)},thumb:G("1qbGgETkqh46r2H5ft9GOzSE7bkQ6nNER",700)},
+{title:"Aydi 03",type:"photo",media:{img:G("1SoIfVWlle66iLdHCPG6eihtKg7_Bw5Jn",1800)},thumb:G("1SoIfVWlle66iLdHCPG6eihtKg7_Bw5Jn",700)},
+{title:"Aydi 04",type:"photo",media:{img:G("110-4oSeY83k6H7xgXDZxv8b4BAUjQjCF",1800)},thumb:G("110-4oSeY83k6H7xgXDZxv8b4BAUjQjCF",700)},
+{title:"Aydi 05",type:"photo",media:{img:G("173Jk-8-FzOiGOGu-fNvlGR4-ojsSAPdg",1800)},thumb:G("173Jk-8-FzOiGOGu-fNvlGR4-ojsSAPdg",700)},
+{title:"Aydi 06",type:"photo",media:{img:G("1XVlq_o1tHZnw24pZNYA9iPVnGK-vCSk9",1800)},thumb:G("1XVlq_o1tHZnw24pZNYA9iPVnGK-vCSk9",700)},
+{title:"Aydi 07",type:"photo",media:{img:G("1B8_3yT9V8aHuojx76-Ovi3Q-VFkrTxn5",1800)},thumb:G("1B8_3yT9V8aHuojx76-Ovi3Q-VFkrTxn5",700)},
+{title:"Aydi 08",type:"photo",media:{img:G("1RhWkcX1EAMl4GyjvaOybm6fRB0m5_Lda",1800)},thumb:G("1RhWkcX1EAMl4GyjvaOybm6fRB0m5_Lda",700)},
+{title:"Aydi 09",type:"photo",media:{img:G("17yxkNtPla6yMe2nuBnZtZqGWMUO2dXKc",1800)},thumb:G("17yxkNtPla6yMe2nuBnZtZqGWMUO2dXKc",700)},
+{title:"Aydi 10",type:"photo",media:{img:G("1SudWQGMcPLM1pY8Jsebqmyn3DS1ACcvn",1800)},thumb:G("1SudWQGMcPLM1pY8Jsebqmyn3DS1ACcvn",700)},
+{title:"Aydi 11",type:"photo",media:{img:G("1SImzu7sWN8o0vMtnFUWJvNTppp2aiLo7",1800)},thumb:G("1SImzu7sWN8o0vMtnFUWJvNTppp2aiLo7",700)},
+{title:"Aydi 12",type:"photo",media:{img:G("1hM6SSRPYJIDQrTmMiu_rvm453igVeWn0",1800)},thumb:G("1hM6SSRPYJIDQrTmMiu_rvm453igVeWn0",700)},
+{title:"Aydi 13",type:"photo",media:{img:G("14iMGElicGeAMmfWhzwXwC5NJ1rkI78UV",1800)},thumb:G("14iMGElicGeAMmfWhzwXwC5NJ1rkI78UV",700)},
+{title:"Aydi 14",type:"photo",media:{img:G("1xqGSiyQ58c8p1DxQ2C_P5k-whu5F8XcV",1800)},thumb:G("1xqGSiyQ58c8p1DxQ2C_P5k-whu5F8XcV",700)},
+{title:"Aydi 15",type:"photo",media:{img:G("1C7m10xErnOGcrFw2Bpv3euUSAqY2rtD7",1800)},thumb:G("1C7m10xErnOGcrFw2Bpv3euUSAqY2rtD7",700)},
+{title:"Aydi 16",type:"photo",media:{img:G("1tONfmH5GPhEwNyJHOGWnr38YoHKQdvaT",1800)},thumb:G("1tONfmH5GPhEwNyJHOGWnr38YoHKQdvaT",700)},
+{title:"Aydi 17",type:"photo",media:{img:G("1oah53CbV2xX7_JOy9kRye0vPHWtQ_y-S",1800)},thumb:G("1oah53CbV2xX7_JOy9kRye0vPHWtQ_y-S",700)},
+{title:"Aydi 18",type:"photo",media:{img:G("1-2Gb1SZcrlWKYEvybh03gsEbIX-mJOZO",1800)},thumb:G("1-2Gb1SZcrlWKYEvybh03gsEbIX-mJOZO",700)},
+{title:"Aydi 19",type:"photo",media:{img:G("1YnHzO_nXTaumq1O5yDXFYIksD8W0B6BO",1800)},thumb:G("1YnHzO_nXTaumq1O5yDXFYIksD8W0B6BO",700)},
+{title:"Aydi 20",type:"photo",media:{img:G("1VtjFSIb0INmGrtSVnFQSCV_FiNhQYst9",1800)},thumb:G("1VtjFSIb0INmGrtSVnFQSCV_FiNhQYst9",700)},
+{title:"Aydi 21",type:"photo",media:{img:G("1iArCB2uISO_8yL_vAGEU_fZKthqc4Spe",1800)},thumb:G("1iArCB2uISO_8yL_vAGEU_fZKthqc4Spe",700)},
+{title:"Aydi 22",type:"photo",media:{img:G("1vuxeUoDz5wccL6FDOrLkY1VOjgw2XQ39",1800)},thumb:G("1vuxeUoDz5wccL6FDOrLkY1VOjgw2XQ39",700)},
+{title:"Aydi 23",type:"photo",media:{img:G("1Ks2ACx6BRJ_ytVa9CYd-UHLnSse0khD7",1800)},thumb:G("1Ks2ACx6BRJ_ytVa9CYd-UHLnSse0khD7",700)},
+{title:"Aydi 24",type:"photo",media:{img:G("1mBM-7m3NY5C275WM75lMJDgkBcXLD7qv",1800)},thumb:G("1mBM-7m3NY5C275WM75lMJDgkBcXLD7qv",700)},
+{title:"Aydi 25",type:"photo",media:{img:G("1J9jo4bl57NHpButTnKII2XJphQpF3KRO",1800)},thumb:G("1J9jo4bl57NHpButTnKII2XJphQpF3KRO",700)},
+{title:"Instabug 01",type:"photo",media:{img:G("1WE9RbtgPPceGxku9COW1ZeZtzeEQy5MN",1800)},thumb:G("1WE9RbtgPPceGxku9COW1ZeZtzeEQy5MN",700)},
+{title:"Instabug 02",type:"photo",media:{img:G("1gjz1AmwBmVGQR4e6lhgaXM8OFVUBQKO3",1800)},thumb:G("1gjz1AmwBmVGQR4e6lhgaXM8OFVUBQKO3",700)},
+{title:"Instabug 03",type:"photo",media:{img:G("1xYvZj3fDTfyLaZUNIAVUDILFRROxrRS1",1800)},thumb:G("1xYvZj3fDTfyLaZUNIAVUDILFRROxrRS1",700)},
+{title:"Instabug 04",type:"photo",media:{img:G("1mYJuM4rJZFegAp4FQijGQt7puQ1wUmfO",1800)},thumb:G("1mYJuM4rJZFegAp4FQijGQt7puQ1wUmfO",700)},
+{title:"Instabug 05",type:"photo",media:{img:G("15kQewDMDKZMxBV5tb1TeQ_POzKpN7NCI",1800)},thumb:G("15kQewDMDKZMxBV5tb1TeQ_POzKpN7NCI",700)},
+{title:"Instabug 06",type:"photo",media:{img:G("1zOOglJFbgNhtR3B7ELGE0B1CvkWNfRDU",1800)},thumb:G("1zOOglJFbgNhtR3B7ELGE0B1CvkWNfRDU",700)},
+{title:"Instabug 07",type:"photo",media:{img:G("19B6I8y97DrmUuHpiUMWM-axmIZO3Q2eQ",1800)},thumb:G("19B6I8y97DrmUuHpiUMWM-axmIZO3Q2eQ",700)},
+{title:"Instabug 08",type:"photo",media:{img:G("1iT_EnvxUk7YGhqWuboJoKnw7J0vXg0l1",1800)},thumb:G("1iT_EnvxUk7YGhqWuboJoKnw7J0vXg0l1",700)},
+{title:"Instabug 09",type:"photo",media:{img:G("1fAkC_FnSIJFnR_3RptO6jZ6Klyh3lRHn",1800)},thumb:G("1fAkC_FnSIJFnR_3RptO6jZ6Klyh3lRHn",700)},
+{title:"Instabug 10",type:"photo",media:{img:G("1ybZ_gCLDyztTzySEmx15smb7VPVWwTcU",1800)},thumb:G("1ybZ_gCLDyztTzySEmx15smb7VPVWwTcU",700)},
+{title:"Instabug 11",type:"photo",media:{img:G("18mM44N4pwG1MZ8msTJFDS6oi2t7QY00S",1800)},thumb:G("18mM44N4pwG1MZ8msTJFDS6oi2t7QY00S",700)},
+{title:"Instabug 12",type:"photo",media:{img:G("1j1UkK_VXRQ8SjWwpCjkxVKc-vBN8Cb8T",1800)},thumb:G("1j1UkK_VXRQ8SjWwpCjkxVKc-vBN8Cb8T",700)},
+{title:"Instabug 13",type:"photo",media:{img:G("1jKE02HpQK4bEODEYuSxZpzjxt7QGweMJ",1800)},thumb:G("1jKE02HpQK4bEODEYuSxZpzjxt7QGweMJ",700)},
+{title:"Instabug 14",type:"photo",media:{img:G("1_lmsRZh8XD2TdG9kNNDtXuENgZna-nXf",1800)},thumb:G("1_lmsRZh8XD2TdG9kNNDtXuENgZna-nXf",700)},
+{title:"Instabug 15",type:"photo",media:{img:G("1jc-iU-w2dybcL44LYr1mCs5ofddl9bxs",1800)},thumb:G("1jc-iU-w2dybcL44LYr1mCs5ofddl9bxs",700)},
+{title:"Instabug 16",type:"photo",media:{img:G("1xxVxZ3e63qn9czXhpKb3WIyf3P3krTdS",1800)},thumb:G("1xxVxZ3e63qn9czXhpKb3WIyf3P3krTdS",700)},
+{title:"Instabug 17",type:"photo",media:{img:G("1-pgdbxu9EnaZ1NlLq9wm3MTHO_LVQLwg",1800)},thumb:G("1-pgdbxu9EnaZ1NlLq9wm3MTHO_LVQLwg",700)},
+{title:"Instabug 18",type:"photo",media:{img:G("1SvF9rNC4_hT59TTnYG3qQGAJ9nz7og6I",1800)},thumb:G("1SvF9rNC4_hT59TTnYG3qQGAJ9nz7og6I",700)},
+{title:"Instabug 19",type:"photo",media:{img:G("1yT62Za_ef4wSa7-kboMyEl7yGPAdRNxp",1800)},thumb:G("1yT62Za_ef4wSa7-kboMyEl7yGPAdRNxp",700)},
+{title:"Instabug 20",type:"photo",media:{img:G("1HGRFNRdSoAYd95hTUfPg3IzGoXPR74lv",1800)},thumb:G("1HGRFNRdSoAYd95hTUfPg3IzGoXPR74lv",700)},
+{title:"Instabug 21",type:"photo",media:{img:G("1SOwqkW88RxPJM85FvM1GakNYD3OxQFTW",1800)},thumb:G("1SOwqkW88RxPJM85FvM1GakNYD3OxQFTW",700)},
+{title:"Instabug 22",type:"photo",media:{img:G("1kvMfIrO9L6rPSi6L1zR2CUJ-bQapeULL",1800)},thumb:G("1kvMfIrO9L6rPSi6L1zR2CUJ-bQapeULL",700)},
+{title:"Instabug 23",type:"photo",media:{img:G("1HrVBhrRDinT5YwqlrCoU6Wof7ZVJq2E7",1800)},thumb:G("1HrVBhrRDinT5YwqlrCoU6Wof7ZVJq2E7",700)},
+{title:"Instabug 24",type:"photo",media:{img:G("1_oACxxaJv2Eqb8ojpuHHfj8CzDNJ8L6q",1800)},thumb:G("1_oACxxaJv2Eqb8ojpuHHfj8CzDNJ8L6q",700)},
+{title:"Instabug 25",type:"photo",media:{img:G("1XKGk_3hUprT8dNQ9ZAmzmWxq3_9Z3Q-U",1800)},thumb:G("1XKGk_3hUprT8dNQ9ZAmzmWxq3_9Z3Q-U",700)},
+{title:"Instabug 26",type:"photo",media:{img:G("1sxCv33tKSS8GlEmQKqU498sRmDvuQRq8",1800)},thumb:G("1sxCv33tKSS8GlEmQKqU498sRmDvuQRq8",700)},
+{title:"Instabug 27",type:"photo",media:{img:G("1lg-lBS7_-3j7wsLEkqNdaOY4Xe1okSNS",1800)},thumb:G("1lg-lBS7_-3j7wsLEkqNdaOY4Xe1okSNS",700)},
+{title:"Instabug 28",type:"photo",media:{img:G("1n5y3ghFCdsJyQVi3F1QkSvmvqmzdNAGi",1800)},thumb:G("1n5y3ghFCdsJyQVi3F1QkSvmvqmzdNAGi",700)},
+{title:"Instabug 29",type:"photo",media:{img:G("1XelQnOi1gpqvv06vCvwjdssOGZlDerKb",1800)},thumb:G("1XelQnOi1gpqvv06vCvwjdssOGZlDerKb",700)},
+{title:"Instabug 30",type:"photo",media:{img:G("14nhJKfyk_4f0hfxJqKlW8ItgibUzZRJv",1800)},thumb:G("14nhJKfyk_4f0hfxJqKlW8ItgibUzZRJv",700)},
+{title:"Instabug 31",type:"photo",media:{img:G("1voymU9fZuL51ojnx_BMOJ-6nU4fMuIjo",1800)},thumb:G("1voymU9fZuL51ojnx_BMOJ-6nU4fMuIjo",700)},
+{title:"Instabug 32",type:"photo",media:{img:G("1LYOrvOYMpOhICFSSkkfJNvVEo8QIw_oX",1800)},thumb:G("1LYOrvOYMpOhICFSSkkfJNvVEo8QIw_oX",700)},
+{title:"Instabug 33",type:"photo",media:{img:G("1Q6QWXkROikb32nNCbIxY3Inye-Dvca8Z",1800)},thumb:G("1Q6QWXkROikb32nNCbIxY3Inye-Dvca8Z",700)},
+{title:"Instabug 34",type:"photo",media:{img:G("1hI61Nk4qafW5egDEHC46lmyhTbbt1owi",1800)},thumb:G("1hI61Nk4qafW5egDEHC46lmyhTbbt1owi",700)},
+{title:"Instabug 35",type:"photo",media:{img:G("1ogGJDTabySji7I8Zh_m94JJgtA9oxAwi",1800)},thumb:G("1ogGJDTabySji7I8Zh_m94JJgtA9oxAwi",700)},
+{title:"Proteinea 01",type:"photo",media:{img:G("1W-kwC-IUcM3EvLklQ0LF69nonVK_8mc8",1800)},thumb:G("1W-kwC-IUcM3EvLklQ0LF69nonVK_8mc8",700)},
+{title:"Proteinea 02",type:"photo",media:{img:G("1iFcU3_YhGvP1OYT5-ZsGj5SxTEVQsQX8",1800)},thumb:G("1iFcU3_YhGvP1OYT5-ZsGj5SxTEVQsQX8",700)},
+{title:"Proteinea 03",type:"photo",media:{img:G("1F0Komf0tOfFm9MnwJKjhKpkUsggL-63f",1800)},thumb:G("1F0Komf0tOfFm9MnwJKjhKpkUsggL-63f",700)},
+{title:"Proteinea 04",type:"photo",media:{img:G("1IvlnQnsiU9Do3SwXUx03wAhvxzMVTXGz",1800)},thumb:G("1IvlnQnsiU9Do3SwXUx03wAhvxzMVTXGz",700)},
+{title:"Proteinea 05",type:"photo",media:{img:G("1JRRcdYYw-zvS59WQ1bCHR_eKNk1of7OG",1800)},thumb:G("1JRRcdYYw-zvS59WQ1bCHR_eKNk1of7OG",700)},
+{title:"Proteinea 06",type:"photo",media:{img:G("1CHoS0vA3CpdUlOCtYRXi5SP10ooqDT2j",1800)},thumb:G("1CHoS0vA3CpdUlOCtYRXi5SP10ooqDT2j",700)},
+{title:"Proteinea 07",type:"photo",media:{img:G("1jhoIIcon9xB8hG1BB5oicvLFOaOltaVU",1800)},thumb:G("1jhoIIcon9xB8hG1BB5oicvLFOaOltaVU",700)},
+{title:"Proteinea 08",type:"photo",media:{img:G("1CbIMqoPHafREYZt9PKhwOeH8Yuuaa9ym",1800)},thumb:G("1CbIMqoPHafREYZt9PKhwOeH8Yuuaa9ym",700)},
+{title:"Proteinea 09",type:"photo",media:{img:G("1cuF2n7xIdXzfl-ZPyKd8pu9754gS3sGG",1800)},thumb:G("1cuF2n7xIdXzfl-ZPyKd8pu9754gS3sGG",700)},
+{title:"Proteinea 10",type:"photo",media:{img:G("1crGUg6BaLRc4TXJzh9qdDYBn_2NkxH0t",1800)},thumb:G("1crGUg6BaLRc4TXJzh9qdDYBn_2NkxH0t",700)},
+{title:"Proteinea 11",type:"photo",media:{img:G("1u3t2ThNaNbq42NO8FZQMmCxzP9zjszj1",1800)},thumb:G("1u3t2ThNaNbq42NO8FZQMmCxzP9zjszj1",700)},
+{title:"Proteinea 12",type:"photo",media:{img:G("1uIeuLCfAI80EugDyc027B5vM0Guakhdu",1800)},thumb:G("1uIeuLCfAI80EugDyc027B5vM0Guakhdu",700)},
+{title:"Resan 01",type:"photo",media:{img:G("1etae2Q-r-n9XdLU3UbmhVZjggXRYPbS8",1800)},thumb:G("1etae2Q-r-n9XdLU3UbmhVZjggXRYPbS8",700)},
+{title:"Resan 02",type:"photo",media:{img:G("1MlF8Kg7MJyQWSEHgDlzJ3I9KfZ-0Jgov",1800)},thumb:G("1MlF8Kg7MJyQWSEHgDlzJ3I9KfZ-0Jgov",700)},
+{title:"Resan 03",type:"photo",media:{img:G("1ZSodypciOkSKaTvQvIQlEX_ASYk7B_In",1800)},thumb:G("1ZSodypciOkSKaTvQvIQlEX_ASYk7B_In",700)},
+{title:"Resan 04",type:"photo",media:{img:G("1iJ-LSIQXZckD0eVW_0BN4S-ZUDSDz8by",1800)},thumb:G("1iJ-LSIQXZckD0eVW_0BN4S-ZUDSDz8by",700)},
+{title:"Resan 05",type:"photo",media:{img:G("1P4BOBsodmijTrUcBieE8w1AvDp4_AHp9",1800)},thumb:G("1P4BOBsodmijTrUcBieE8w1AvDp4_AHp9",700)},
+{title:"Resan 06",type:"photo",media:{img:G("1h0e8l2uFqCJd_pT37AVIWKVMPJm2_Q8I",1800)},thumb:G("1h0e8l2uFqCJd_pT37AVIWKVMPJm2_Q8I",700)},
+{title:"Resan 07",type:"photo",media:{img:G("16Kjs-YvidWujBDibtQjOrfziclJic2ZY",1800)},thumb:G("16Kjs-YvidWujBDibtQjOrfziclJic2ZY",700)},
+{title:"Resan 08",type:"photo",media:{img:G("15JfFgOOi3UKTHT12I9_qdDxHIz6Ck8In",1800)},thumb:G("15JfFgOOi3UKTHT12I9_qdDxHIz6Ck8In",700)},
+{title:"Resan 09",type:"photo",media:{img:G("12knV6xFDzOH904RVeYVRCtMrzzeHZh3V",1800)},thumb:G("12knV6xFDzOH904RVeYVRCtMrzzeHZh3V",700)},
+{title:"Resan 10",type:"photo",media:{img:G("1UFusffES7TuUTDdWii_0_RdXG74Uv7ia",1800)},thumb:G("1UFusffES7TuUTDdWii_0_RdXG74Uv7ia",700)},
+{title:"Resan 11",type:"photo",media:{img:G("1ZX3zyuiaP9uHa3zHUhL7S8cI_FP8WPbX",1800)},thumb:G("1ZX3zyuiaP9uHa3zHUhL7S8cI_FP8WPbX",700)},
+{title:"Resan 12",type:"photo",media:{img:G("1lEq88f4lmtEpo4BCu3xPxNRbwZPDrLpV",1800)},thumb:G("1lEq88f4lmtEpo4BCu3xPxNRbwZPDrLpV",700)},
+{title:"LinkDev 01",type:"photo",media:{img:G("1G8tTfCmGz0GK0NlV19QnmCSWOLo5nphX",1800)},thumb:G("1G8tTfCmGz0GK0NlV19QnmCSWOLo5nphX",700)},
+{title:"LinkDev 02",type:"photo",media:{img:G("1HhAdVXHrah4nLvkSErdJTEprVJDbzit9",1800)},thumb:G("1HhAdVXHrah4nLvkSErdJTEprVJDbzit9",700)},
+{title:"LinkDev 03",type:"photo",media:{img:G("12mHhJwCVfgD_EQDAueubf3ayuro5CAk2",1800)},thumb:G("12mHhJwCVfgD_EQDAueubf3ayuro5CAk2",700)},
+{title:"LinkDev 04",type:"photo",media:{img:G("1LCHeaA0M3i53ziJKxVXu99YL9TnuHXHG",1800)},thumb:G("1LCHeaA0M3i53ziJKxVXu99YL9TnuHXHG",700)},
+{title:"LinkDev 05",type:"photo",media:{img:G("1_JdIa4Fw6SexuZe1t92Iy2bB1nv2B64u",1800)},thumb:G("1_JdIa4Fw6SexuZe1t92Iy2bB1nv2B64u",700)},
+{title:"LinkDev 06",type:"photo",media:{img:G("1jXE9qAa3GW3nEfErX96l2DRFc-9KMKPN",1800)},thumb:G("1jXE9qAa3GW3nEfErX96l2DRFc-9KMKPN",700)},
+{title:"LinkDev 07",type:"photo",media:{img:G("1ECHzD3PLtrp1l0panKRTR0jysKbnJDEw",1800)},thumb:G("1ECHzD3PLtrp1l0panKRTR0jysKbnJDEw",700)},
+{title:"LinkDev 08",type:"photo",media:{img:G("1TutP6J8zvkhzaIvTRkv94EFaH_xsEeEt",1800)},thumb:G("1TutP6J8zvkhzaIvTRkv94EFaH_xsEeEt",700)},
+{title:"LinkDev 09",type:"photo",media:{img:G("1kxZ6Z3_81wQ-GDGI7_E2hgNl9_oJwn3S",1800)},thumb:G("1kxZ6Z3_81wQ-GDGI7_E2hgNl9_oJwn3S",700)},
+{title:"LinkDev 10",type:"photo",media:{img:G("1zLdcfbb9Ys7qCbZ-bBE4sByWL7Ojm_D4",1800)},thumb:G("1zLdcfbb9Ys7qCbZ-bBE4sByWL7Ojm_D4",700)},
+{title:"LinkDev 11",type:"photo",media:{img:G("1qBhelgJcwW4BgsBYc5VjIjwtR5UT5vXz",1800)},thumb:G("1qBhelgJcwW4BgsBYc5VjIjwtR5UT5vXz",700)},
+{title:"LinkDev 12",type:"photo",media:{img:G("1w1wEHTsEGi4Bc5RyVmGyAS_-Xq6h8NbT",1800)},thumb:G("1w1wEHTsEGi4Bc5RyVmGyAS_-Xq6h8NbT",700)}
 ];
 const SERVICES=[
- ["Short-form Reels","Vertical, fast-paced content built for Instagram, TikTok and Shorts.",["Hooks & pacing","Captions","Trending audio"],"reels",["Reel","80s"]],
- ["Promo Videos","Cinematic brand and product films that sell.",["Concept","Shooting","Colour grade"],"promo",["Promo 01","Promo 02","Iftar Promo","Resan Promo"]],
+ ["Short-form Reels","Vertical, fast-paced content built for Instagram, TikTok and Shorts.",["Hooks & pacing","Captions","Trending audio"],"reels",["Reel","80s","Christmas","Summer Vibes","Suhur Reel"]],
+ ["Promo Videos","Cinematic brand and product films that sell.",["Concept","Shooting","Colour grade"],"promo",["Promo 01","Promo 02","Iftar Promo","Resan Promo","AIO","ICT 2025","ICT 2024","Souhor 2024","S&F 2024","S&F 2025","Souhor 2025","IDC Samah","El Malahy","Noran"]],
  ["Interviews","Clean multi-cam interviews with crisp audio and lighting.",["Multi-cam","Pro audio","Lighting"],"interview",["Link Development Interview"]],
  ["Video Editing","Cutting, colour grading, sound design and motion graphics.",["Colour","Sound design","Motion graphics"],"film",["Gitex","The Grand Egyptian Museum","3nd 3mr"]],
- ["Photography","Portraits, products, events and lifestyle.",["Portraits","Products","Events","Lifestyle"],"photo",["Photography 01","Photography 02","Photography 03","Photography 04","Photography 05","Photography 06","Photography 07","Photography 08","Photography 09","Photography 10","Photography 11","Photography 12"]]
+ ["Photography","Portraits, products, events and lifestyle.",["Portraits","Products","Events","Lifestyle"],"photo",["Photography 01","Photography 02","Photography 03","Photography 04","Photography 05","Photography 06","Photography 07","Photography 08","Photography 09","Photography 10","Photography 11","Photography 12","Aydi 01","Aydi 02","Aydi 03","Aydi 04","Aydi 05","Aydi 06","Aydi 07","Aydi 08","Aydi 09","Aydi 10","Aydi 11","Aydi 12","Aydi 13","Aydi 14","Aydi 15","Aydi 16","Aydi 17","Aydi 18","Aydi 19","Aydi 20","Aydi 21","Aydi 22","Aydi 23","Aydi 24","Aydi 25","Instabug 01","Instabug 02","Instabug 03","Instabug 04","Instabug 05","Instabug 06","Instabug 07","Instabug 08","Instabug 09","Instabug 10","Instabug 11","Instabug 12","Instabug 13","Instabug 14","Instabug 15","Instabug 16","Instabug 17","Instabug 18","Instabug 19","Instabug 20","Instabug 21","Instabug 22","Instabug 23","Instabug 24","Instabug 25","Instabug 26","Instabug 27","Instabug 28","Instabug 29","Instabug 30","Instabug 31","Instabug 32","Instabug 33","Instabug 34","Instabug 35","Proteinea 01","Proteinea 02","Proteinea 03","Proteinea 04","Proteinea 05","Proteinea 06","Proteinea 07","Proteinea 08","Proteinea 09","Proteinea 10","Proteinea 11","Proteinea 12","Resan 01","Resan 02","Resan 03","Resan 04","Resan 05","Resan 06","Resan 07","Resan 08","Resan 09","Resan 10","Resan 11","Resan 12","LinkDev 01","LinkDev 02","LinkDev 03","LinkDev 04","LinkDev 05","LinkDev 06","LinkDev 07","LinkDev 08","LinkDev 09","LinkDev 10","LinkDev 11","LinkDev 12"]]
 ];
 const LABEL={all:"All",reels:"Reels",promo:"Promo",film:"Films",interview:"Interviews",editing:"Editing",photo:"Photography"};
 /* ================================================= */
@@ -231,9 +340,8 @@ function cardHTML(p,i){const gr=`linear-gradient(135deg,hsl(${(i*53)%360} 40% 18
  return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()" onerror="this.style.display='none'"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div><div class="ov"><small>${LABEL[p.type]}</small><b>${p.title}</b></div></div>`}
 const iol=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target.querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}iol.unobserve(e.target)})},{rootMargin:'500px'});
 const io=new IntersectionObserver(es=>{es.forEach(e=>e.target.dataset.vis=e.isIntersecting?'1':'0');sync()},{threshold:.25});
-function sync(){document.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src'))return;const c=v.closest('.card'),pan=v.closest('.panel'),pp=v.closest('.pv-pane'),gal=v.closest('.gal');
- const gOK=!gal||(gal.classList.contains('on')&&(gal.classList.contains('open')||c.classList.contains('live')));
- const act=!modalOpen&&pan.classList.contains('on')&&(!pp||pp.classList.contains('on'))&&gOK&&c.dataset.vis==='1';
+function sync(){document.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src'))return;const c=v.closest('.card'),pan=v.closest('.panel'),pp=v.closest('.pv-pane');
+ const act=!modalOpen&&pan.classList.contains('on')&&(!pp||pp.classList.contains('on'))&&c.dataset.vis==='1';
  if(act){if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()})}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)}
 function hov(c,on){const v=c.querySelector('video.pv');if(!v)return;
@@ -243,8 +351,7 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{const it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
  if(i===3)return `<div class="pv-pane v9" data-s="${i}">${inner}</div>`;
- return `<div class="gal" data-s="${i}">${inner}</div>`}).join('');
-$('#sprog').innerHTML=SERVICES.map((v,i)=>`<i onclick="setS(${i})"></i>`).join('');
+ return `<div class="deck" data-s="${i}" data-r="0" data-items="${it.join(',')}">${it.map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}<b>${p.title}</b></figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
@@ -267,21 +374,37 @@ function gemShow(on){
  gemEl.classList.toggle('on',on);document.body.classList.toggle('gem-on',on);sync()}
 function gemUnmute(){gv.muted=!gv.muted;remember(gv.muted?'0':'1');sndLabel();if(!gv.muted){const p=gv.play();if(p&&p.catch)p.catch(()=>{})}}
 $('#gemsnd').onclick=e=>{e.stopPropagation();gemUnmute()};
-function galEl(i){return document.querySelector(`.gal[data-s="${i}"]`)}
-function setLive(g,idx){const cards=[...g.querySelectorAll('.card')];if(!cards.length)return;const k=(idx%cards.length+cards.length)%cards.length;g.dataset.idx=k;
- cards.forEach((c,j)=>c.classList.toggle('live',j===k));
- const v=cards[k].querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}sync()}
-function openGal(g){galState=1;g.classList.add('open');$('#sprev').classList.add('tall');
- g.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}});sync()}
-function closeGal(g){galState=0;g.classList.remove('open');$('#sprev').classList.remove('tall');g.scrollTop=0;sync()}
-function setS(i){if(gemOn)gemShow(false);si=i;galState=0;
+function deckEl(i){return document.querySelector(`.deck[data-s="${i}"]`)}
+function layoutDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];const n=cards.length;const r=+d.dataset.r||0;
+ cards.forEach((c,j)=>{const pos=(j-r+n*2)%n;
+  c.style.zIndex=String(300-pos);c.style.opacity=pos<5?'1':'0';
+  c.style.transform=`translate(-50%,-50%) translateY(${-pos*15}px) scale(${1-pos*0.045})`;
+  c.style.pointerEvents=pos===0?'auto':'none';c.classList.toggle('front',pos===0);
+  const v=c.querySelector('video');if(!v)return;
+  if(pos===0){if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;v.play().catch(()=>{})}else if(!v.paused)v.pause()})}
+function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
+ const front=cards.find(c=>c.classList.contains('front'));const n=cards.length;
+ if(front)front.classList.add('out');
+ d.dataset.r=((+d.dataset.r||0)+1)%n;
+ setTimeout(()=>{if(front)front.classList.remove('out');layoutDeck(i)},560)}
+function takeShow(i){const d=deckEl(i);if(!d)return;
+ gemOn=true;gemMode='grid';gemIdx=i;
+ gv.pause();gv.style.display='none';$('#gemsnd').style.display='none';
+ const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
+ const gg=$('#gemgrid');
+ gg.innerHTML=ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline autoplay preload="auto"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}<b>${p.title}</b></div>`}).join('');
+ gg.scrollTop=0;gg.style.display='block';
+ gg.querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{})});
+ gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
+function takeOff(){const gg=$('#gemgrid');gg.querySelectorAll('video').forEach(v=>v.pause());gg.innerHTML='';gg.style.display='none';gg.scrollTop=0;
+ gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
+function setS(i){if(gemOn){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
  document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
- document.querySelectorAll('#sprev > *').forEach(el=>{const k=+el.dataset.s;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i);el.classList.remove('open')});
+ document.querySelectorAll('#sprev > *').forEach(el=>{const k=+el.dataset.s;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
- $('#sprev').classList.remove('tall');
- const g=galEl(i);if(g)setLive(g,0);
+ const d=deckEl(i);if(d){d.dataset.r=0;layoutDeck(i)}
  sync()}
-setInterval(()=>{if(cur!==1||galState!==0||gemOn||modalOpen)return;const g=galEl(si);if(!g||!g.classList.contains('on'))return;setLive(g,(+g.dataset.idx||0)+1)},3800);
+setInterval(()=>{if(cur!==1||galState!==0||gemOn||modalOpen)return;const d=deckEl(si);if(!d||!d.classList.contains('on'))return;turnDeck(si)},4000);
 function fitSvc(){const w=$('#svc');let h=0;w.querySelectorAll('.svc-item').forEach(el=>{h=Math.max(h,el.scrollHeight)});if(h)w.style.height=h+'px'}
 fitSvc();addEventListener('resize',fitSvc);
 setS(0);bind();
@@ -304,10 +427,11 @@ function go(i){document.body.classList.toggle('contact-on',i===P.length-1);$('#h
  if(location.hash!=='#'+NAMES[i].toLowerCase())history.replaceState(null,'','#'+NAMES[i].toLowerCase());
 }
 function step(d){if(lock)return;
- if(cur===1){if(gemOn){gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
-  const g=galEl(si);
-  if(g&&galState===1){if(galCanScroll(g,d))return;if(d<0){lock=true;closeGal(g);setTimeout(()=>lock=false,700);return}}
-  else if(g&&galState===0&&d>0){lock=true;openGal(g);setTimeout(()=>lock=false,700);return}
+ if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;takeOff();
+    if(d>0){lock=true;if(gemIdx>=SERVICES.length-1)go(P.length-1);else setS(gemIdx+1);setTimeout(()=>lock=false,700)}return}
+   gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
+  const dk=deckEl(si);
+  if(dk&&d>0){lock=true;takeShow(si);setTimeout(()=>lock=false,700);return}
   if(d>0&&si===3){lock=true;gemShow(true);setTimeout(()=>lock=false,700);return}
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);setTimeout(()=>lock=false,700);return}}
  if(gemOn)gemShow(false);lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
