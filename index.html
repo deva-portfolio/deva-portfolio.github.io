@@ -104,7 +104,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 
 .pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.pv.ready{opacity:1}
 .card:hover .play{background:var(--acc)}
-.svc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:stretch;grid-template-rows:minmax(0,1fr);flex:1 1 auto;align-self:stretch;min-height:0}
+.svc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.4vw;align-items:stretch;grid-template-rows:minmax(0,1fr);flex:1 1 auto;align-self:stretch;min-height:0}
 .svc-layout>div:first-child{display:flex;align-items:center;min-height:0}
 #services{padding:100px 5vw 20px}
 #sprev{position:relative;height:100%;overflow:hidden;padding-bottom:74px;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%)}
@@ -119,7 +119,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .deck{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(50px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .deck.on{opacity:1;transform:none;pointer-events:auto}
 .deck.past{transform:translateY(-50px)}
-.deck .dc{position:absolute;top:50%;left:50%;margin:0;cursor:pointer;border-radius:0;overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .42s cubic-bezier(.16,.84,.24,1),opacity .3s ease,filter .3s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
+.deck .dc{position:absolute;top:calc(50% + var(--dcshift,0px));left:calc(50% + var(--dcleft,0px));margin:0;cursor:pointer;border-radius:0;overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .42s cubic-bezier(.16,.84,.24,1),opacity .3s ease,filter .3s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
 @keyframes dcOut{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.55)) scale(.92)}}}
 @keyframes dcIn{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.26)) scale(.955)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
 @keyframes dcOutW{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.5)) scale(.95)}}}
@@ -453,13 +453,16 @@ function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(
  const W=st.clientWidth||300,boxH=st.clientHeight||400,mode=deckMode(d);
  const AR=+(d.dataset.ar||0.5625);
  const wide=matchMedia('(min-width:900px)').matches;
- let ch=Math.round(boxH*(mode==='stack'?(wide?0.77:0.88):0.80)),cw=Math.round(ch*AR);
- const mw=Math.round(W*0.94);
+ const mob=matchMedia('(max-width:760px)').matches;
+ let ch=Math.round(boxH*(mode==='stack'?(wide?0.77:(mob?0.85:0.88)):0.80)),cw=Math.round(ch*AR);
+ const mw=Math.round(W*(mob?0.89:0.90));
  if(cw>mw){cw=mw;ch=Math.round(cw/AR)}
  ch=Math.max(140,ch);cw=Math.max(80,cw);
  d.dataset.mode=mode;
  d.dataset.peek=String(Math.round(ch*(mode==='stack'?0.075:0.055)));
  d.style.setProperty('--dcw',cw+'px');d.style.setProperty('--dch',ch+'px');
+ d.style.setProperty('--dcshift',mob?(mode==='stack'?'-16px':'-48px'):'0px');
+ d.style.setProperty('--dcleft',mob?'0px':'-10px');
 }
 function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
  const cards=[...d.querySelectorAll('.dc')];const n=cards.length;if(!n)return;
