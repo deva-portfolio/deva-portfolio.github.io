@@ -356,7 +356,7 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:0.5625,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.join(',')}">${it.map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}</figure>`}).join('')}</div>`}).join('');
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:0.5625,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.join(',')}">${it.map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
@@ -412,14 +412,12 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   const v=c.querySelector('video');if(!v)return;
   if(a===0){if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;v.play().catch(()=>{});
    if(!v._arHooked){v._arHooked=1;v.addEventListener('loadedmetadata',()=>{sizeDeck(i);layoutDeck(i)},{once:true})}}
-  else{if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;if(v.paused)v.play().catch(()=>{})}})}
+  else{if(!v.getAttribute('src'))return;v.muted=true;if(v.paused)v.play().catch(()=>{})}})}
 function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
  d.dataset.ph=((+d.dataset.ph||0)+1)%cards.length;
  layoutDeck(i)}
 function mosaicLayout(grid){if(!grid)return;
- const mob=innerWidth<=760;
- const H=grid.clientHeight||(innerHeight-28), W=grid.clientWidth||innerWidth;
- const gap=mob?8:10;
+ const mob=innerWidth<=760,H=grid.clientHeight||(innerHeight-28),W=grid.clientWidth||innerWidth,gap=mob?8:10;
  const deck=grid.closest('.deck')||document.querySelector('#sprev .deck.on');
  const baseR=deck?(+deck.dataset.ar||0.5625):0.5625;
  [...grid.querySelectorAll('.gcol')].forEach(c=>{while(c.firstChild)grid.appendChild(c.firstChild);c.remove()});
@@ -428,21 +426,28 @@ function mosaicLayout(grid){if(!grid)return;
  tiles.forEach(t=>{t.style.display='';const m=t.querySelector('video,img');let r=+t.dataset.r||0;
   if(!r&&m){if(m.tagName==='VIDEO')r=m.videoWidth?m.videoWidth/m.videoHeight:0;else r=m.naturalWidth?m.naturalWidth/m.naturalHeight:0}
   if(!r)r=baseR;t.dataset.r=String(r)});
- const sum=c=>c.reduce((a,x)=>a+1/(+x.dataset.r),0);
- const wf=c=>H/sum(c);
- const build=nc=>{const cols=Array.from({length:nc},()=>[]);
-  tiles.forEach(t=>{let bi=0,bv=1e9;cols.forEach((c,i)=>{const v=sum(c)+1/(+t.dataset.r);if(v<bv){bv=v;bi=i}});cols[bi].push(t)});
-  return cols.filter(c=>c.length)};
- const total=cols=>cols.reduce((a,c)=>a+wf(c),0)+(cols.length-1)*gap;
+ const rs=c=>c.reduce((a,x)=>a+1/(+x.dataset.r),0);
+ const wf=c=>H/rs(c);
+ const maxCols=Math.min(mob?2:4,tiles.length);
  let best=null;
- for(let nc=2;nc<=(mob?2:4);nc++){
-  if(nc>tiles.length)break;
-  const cols=build(nc),sc=W/total(cols),score=Math.abs(Math.log(sc));
-  if(!best||score<best.score)best={cols,sc,score}}
- let cols=best.cols,sc=best.sc,guard=0;
- while(sc>1.6&&tiles.length>cols.length&&guard++<6){
-  const t=tiles.pop();t.style.display='none';
-  const c2=build(cols.length);cols=c2;sc=W/total(c2)}
+ for(let nc=1;nc<=maxCols;nc++){
+  if(Math.pow(nc,tiles.length)>12000)continue;
+  const idx=new Array(tiles.length).fill(0);
+  for(;;){
+   const cols=Array.from({length:nc},()=>[]);
+   for(let i=0;i<tiles.length;i++)cols[idx[i]].push(tiles[i]);
+   if(cols.every(c=>c.length)){
+    const tot=cols.reduce((a,c)=>a+wf(c),0)+(nc-1)*gap;
+    const over=Math.max(0,tot/W-1);           // would need cropping
+    const under=Math.max(0,1-tot/W);          // leaves gutters
+    const score=over*8+under;                 // cropping is the one thing we refuse
+    if(!best||score<best.score)best={cols,score,tot}}
+   let p=tiles.length-1;while(p>=0){idx[p]++;if(idx[p]<nc)break;idx[p]=0;p--}
+   if(p<0)break}}
+ if(!best)return;
+ const cols=best.cols;
+ const sc=Math.min(1,W/best.tot);
+ const spread=best.tot*sc<W-2;
  cols.forEach(c=>{
   const col=document.createElement('div');col.className='gcol';
   const cw=Math.max(40,Math.round(wf(c)*sc));
@@ -453,7 +458,8 @@ function mosaicLayout(grid){if(!grid)return;
   col.style.gap=g+'px';col.style.justifyContent='center';
   c.forEach((t,k)=>{t.style.width='100%';t.style.height=hs[k]+'px';t.style.flex='0 0 '+hs[k]+'px';col.appendChild(t)});
   grid.appendChild(col)});
- grid.style.display='flex';grid.style.gap=gap+'px';grid.style.justifyContent='center';grid.style.alignItems='stretch'}
+ grid.style.display='flex';grid.style.gap=gap+'px';grid.style.alignItems='stretch';
+ grid.style.justifyContent=spread?'space-between':'center'}
 function mosaicProbe(grid){if(!grid)return;
  [...grid.children].forEach(t=>{if(t.dataset.ar)return;
   const im=t.querySelector('img'),v=t.querySelector('video');
@@ -481,9 +487,9 @@ let gemIO=null;
 function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const vids=[...gg.querySelectorAll('video')];
  const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
- const cap=phone?6:24;
+ const cap=phone?3:8;
  const playing=()=>vids.filter(v=>!v.paused).length;
- const start=v=>{if(v.dataset.on==='1'||!v.getAttribute('src'))return;v.dataset.on='1';v.muted=true;v.play().catch(()=>{delete v.dataset.on})};
+ const start=v=>{if(v.dataset.on==='1')return;if(!v.getAttribute('src')){if(!v.dataset.src)return;v.src=v.dataset.src;v.load()}v.dataset.on='1';v.muted=true;v.play().catch(()=>{delete v.dataset.on})};
  if(!gemIO&&'IntersectionObserver'in window){
   gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
    if(e.isIntersecting){if(playing()<cap)start(v)}})},{root:gg,rootMargin:'160px'})}
@@ -493,7 +499,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;
  gv.pause();gv.style.display='none';$('#gemsnd').style.display='none';
  const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
  const gg=$('#gemgrid');
- gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline autoplay preload="auto"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}</div>`}).join('')+'</div>';
+ gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async">`}</div>`}).join('')+'</div>';
  gg.scrollTop=0;gg.style.display='block';mosaicLayout(gg.firstChild);gemSnd=null;
  gg.querySelectorAll('video').forEach(v=>{v.muted=true});gg.querySelectorAll('video').forEach(v=>{if(!v._mr)v._mr=1,v.addEventListener('loadedmetadata',()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})});gemPlayVisible();if(sndPref==='1'){gemAudible();gemSoundLoop()}else{armUnlock()}
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
