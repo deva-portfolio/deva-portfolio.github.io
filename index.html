@@ -121,20 +121,6 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .deck.past{transform:translateY(-50px)}
 .deck .dc{position:absolute;top:50%;left:50%;margin:0;cursor:pointer;border-radius:var(--dcr,26px);overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .85s cubic-bezier(.34,.06,.2,1),opacity .55s ease,filter .55s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
 .deck .dc video,.deck .dc img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#101014}
-.fx{position:relative}
-.fx-layer{position:absolute;inset:0;display:block;pointer-events:none;z-index:2;
- background-image:radial-gradient(circle var(--fxr,230px) at var(--mx,50%) var(--my,45%),
-  rgba(255,247,234,.90) 0%,
-  rgba(255,213,175,.88) 20%,
-  rgba(255,152,120,.82) 42%,
-  rgba(255,94,106,.50) 66%,
-  rgba(255,76,94,.18) 86%,
-  rgba(255,76,94,0) 100%);
- -webkit-background-clip:text;background-clip:text;
- filter:blur(.7px);
- opacity:0;transition:opacity .35s ease;will-change:opacity}
-.fx-layer,.fx-layer *{color:transparent!important;-webkit-text-fill-color:transparent!important}
-.fx.fx-on .fx-layer{opacity:1}
 .hero-pull{--pb:11px}
 .hero-pull .ln{display:block;filter:blur(var(--pb));animation:focusPull .72s cubic-bezier(.22,.68,.3,1) both;will-change:filter}
 .hero-pull .ln:nth-of-type(1){animation-delay:.34s}
@@ -156,8 +142,21 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
  60%{text-shadow:0 0 8px rgba(255,255,255,.28);filter:brightness(1.12)}
  100%{text-shadow:none;filter:none}}
 @media (prefers-reduced-motion:reduce){#flashfx,.about-flash{animation:none}}
+.sweep-host{position:relative;align-self:flex-start}
+.sweep-host::after{content:"";position:absolute;left:0;top:50%;width:42%;height:30%;pointer-events:none;
+ transform:translate(-175%,-50%);opacity:0;mix-blend-mode:screen;filter:blur(4px);
+ background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.42) 0%,rgba(255,255,255,.22) 34%,rgba(255,255,255,.07) 60%,rgba(255,255,255,0) 82%)}
+.sweep-host.go::after{animation:sweepRun 1.05s cubic-bezier(.36,.12,.28,1) both}
+@keyframes sweepRun{0%{opacity:0;transform:translate(-175%,-50%)}12%{opacity:1}82%{opacity:1}100%{opacity:0;transform:translate(300%,-50%)}}
+@media (prefers-reduced-motion:reduce){.sweep-host.go::after{animation:none;opacity:0}}
+body.mosaic-on header{z-index:35}
+body.mosaic-on #nav{display:none}
+body.mosaic-on #gemgrid{top:92px}
+@media(max-width:760px){body.mosaic-on #gemgrid{top:78px;bottom:10px}}
+#loadbar{position:fixed;left:0;right:0;bottom:0;height:2px;z-index:62;pointer-events:none;background:rgba(255,255,255,.06);opacity:1;transition:opacity .38s ease}
+#loadbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .28s ease}
+#loadbar.done{opacity:0}
 
-@media (prefers-reduced-motion:reduce){.fx-layer{animation:none}}
 .deck .dc b{position:absolute;left:12px;bottom:10px;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 2px 10px #000}
 .deck .dc video,.deck .dc img{transition:filter .3s ease}
 .deck .dc.front:hover video,.deck .dc.front:hover img{filter:brightness(1.07)}
@@ -174,7 +173,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .dc .dcp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;transition:opacity .2s}
 .dc.playing .dcp{opacity:0}
 #gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
-@media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}#wa{bottom:calc(16px + env(safe-area-inset-bottom,0px));right:16px;width:56px;height:56px}}
+@media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}#wa{bottom:calc(10px + env(safe-area-inset-bottom,0px));right:16px;width:56px;height:56px}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#fff;color:#111;padding:10px 18px;border-radius:30px;font:500 14px var(--f);opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -188,6 +187,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
   <nav id="nav"></nav>
 </header>
 <div id="dots"></div>
+<div id="loadbar" aria-hidden="true"><i></i></div>
 <div id="flashfx" aria-hidden="true"></div>
 <div id="hint">Scroll · Swipe · Arrow keys</div>
 
@@ -222,7 +222,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
   <section class="panel" id="contact">
     <img class="contact-logo" src="assets/logo.png" alt="DEVA Photography">
     <div class="tag">Let's work together</div>
-    <h2 class="fx">Got a project?</h2>
+    <h2 class="sweep-host">Got a project?</h2>
     <a class="mail" href="mailto:Abdelrahman.m.sheha@gmail.com">Abdelrahman.m.sheha@gmail.com</a>
     <div class="links">
       <a href="https://wa.me/201020306044" target="_blank" rel="noopener">WhatsApp +20 102 030 6044</a>
@@ -410,7 +410,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 function hov(c,on){const v=c.querySelector('video.pv');if(!v)return;
  v.muted=true;if(on){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}else{v.pause()}}
 function bind(){document.querySelectorAll('.card:not([data-b])').forEach(c=>{c.dataset.b=1;io.observe(c);iol.observe(c);c.addEventListener('mouseenter',()=>hov(c,true));c.addEventListener('mouseleave',()=>hov(c,false))})}
-$('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0${i+1}</div><h3 class="fx">${v[0]}</h3><p>${v[1]}</p><ul>${v[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+$('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0${i+1}</div><h3>${v[0]}</h3><p>${v[1]}</p><ul>${v[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
@@ -599,7 +599,7 @@ function warmGrid(i){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;if(sup
 let gridJustClosed=false;
 function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  warmGrid(i);
- document.body.classList.add('svc-hide');
+ document.body.classList.add('svc-hide');document.body.classList.add('mosaic-on');
  gemOn=true;gemMode='grid';gemIdx=i;
  gv.pause();gv.style.display='none';$('#gemsnd').style.display='none';
  const gg=$('#gemgrid');
@@ -607,7 +607,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  const g2=gg.firstChild;if(g2)mosaicLayout(g2);
  gemPlayVisible();gemMuteAll()
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
-function takeOff(){const gg=$('#gemgrid');gemSnd=null;gg.classList.add('warm');gg.style.display='flex';
+function takeOff(){const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
  clearTimeout(takeOff._t);takeOff._t=setTimeout(()=>document.body.classList.remove('svc-hide'),600);
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
@@ -696,6 +696,24 @@ addEventListener('touchend',e=>{const d=ty-e.changedTouches[0].clientY;if(Math.a
 const h=NAMES.map(n=>n.toLowerCase()).indexOf(location.hash.slice(1));go(h>0?h:0);P[cur].classList.add('on');
 
 setTimeout(()=>$('#wa').classList.add('hi'),3000);setTimeout(()=>$('#wa').classList.remove('hi'),9000);
+(function loadBarInit(){
+ const bar=document.getElementById('loadbar'); if(!bar) return;
+ const fill=bar.firstElementChild;
+ let done=0,total=0,closed=false;
+ const paint=()=>{ const pct=total?Math.min(97,Math.round(8+done/total*89)):8; fill.style.width=pct+'%'; };
+ const allComplete=()=>[...document.images].every(i=>i.complete);
+ const close=()=>{ if(closed) return; closed=true; fill.style.width='100%'; setTimeout(()=>{ bar.classList.add('done'); setTimeout(()=>bar.remove(),460); },200); };
+ const settle=()=>{ if(document.readyState==='complete'&&allComplete()) close(); };
+ const track=img=>{ if(!img||img.dataset.lb) return; img.dataset.lb='1'; total++; paint();
+  const hit=()=>{ done++; paint(); settle(); };
+  if(img.complete&&img.naturalWidth) hit(); else { img.addEventListener('load',hit,{once:true}); img.addEventListener('error',hit,{once:true}); } };
+ const scan=()=>{ document.querySelectorAll('img').forEach(track); paint(); settle(); };
+ scan();
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+ addEventListener('load',()=>{ document.querySelectorAll('img').forEach(track); settle(); });
+ document.addEventListener('readystatechange',settle);
+ setTimeout(()=>{ if(!closed){ document.querySelectorAll('img').forEach(track); settle(); } },9000);
+})();
 (function flashInit(){
  const sec=document.getElementById('about'), h=document.querySelector('.about-flash'), f=document.getElementById('flashfx');
  if(!sec||!h||!f) return;
@@ -705,34 +723,13 @@ setTimeout(()=>$('#wa').classList.add('hi'),3000);setTimeout(()=>$('#wa').classL
  if(sec.classList.contains('on')) fire();
  else new MutationObserver(()=>{ if(sec.classList.contains('on')) fire(); }).observe(sec,{attributes:true,attributeFilter:['class']});
 })();
-(function fxInit(){
- const els=[...document.querySelectorAll('.fx')];
- els.forEach(el=>{const l=document.createElement('span');l.className='fx-layer';l.setAttribute('aria-hidden','true');l.innerHTML=el.innerHTML;el.appendChild(l)});
- let tx=0,ty=0,moved=0,idle=true;
- addEventListener('pointermove',e=>{
-  for(const el of els){
-   const r=el.getBoundingClientRect();
-   if(!r.width||r.bottom<0||r.top>innerHeight)continue;
-   if(e.clientX<r.left-80||e.clientX>r.right+80||e.clientY<r.top-80||e.clientY>r.bottom+80)continue;
-   el.style.setProperty('--mx',Math.round(e.clientX-r.left)+'px');
-   el.style.setProperty('--my',Math.round(e.clientY-r.top)+'px');
-   el.style.setProperty('--fxr',Math.round(Math.max(110,Math.min(240,r.width*0.34)))+'px');
-   el.classList.add('fx-on');
-  }
-  moved=performance.now();idle=false;
- },{passive:true});
- const canHover=matchMedia('(hover:hover) and (pointer:fine)').matches;
- const loop=t=>{
-  if(!canHover){
-   const el=els.find(e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});
-   if(el){const r=el.getBoundingClientRect();const k=t/1000;
-    el.style.setProperty('--mx',Math.round(r.width*(0.5+0.34*Math.sin(k*0.55)))+'px');
-    el.style.setProperty('--my',Math.round(r.height*(0.5+0.3*Math.sin(k*0.9+1)))+'px');
-    el.style.setProperty('--fxr',Math.round(Math.max(110,Math.min(240,r.width*0.34)))+'px');
-    el.classList.add('fx-on');}
-  }
-  requestAnimationFrame(loop)};
- requestAnimationFrame(loop);
+(function sweepInit(){
+ const sec=document.getElementById('contact'), h=document.querySelector('.sweep-host');
+ if(!sec||!h) return;
+ let done=false;
+ const fire=()=>{ if(done) return; done=true; setTimeout(()=>h.classList.add('go'),150); };
+ if(sec.classList.contains('on')) fire();
+ else new MutationObserver(()=>{ if(sec.classList.contains('on')) fire(); }).observe(sec,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
