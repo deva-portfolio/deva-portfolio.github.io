@@ -123,6 +123,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 #gemgrid .gcols{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:repeat(var(--rows,3),minmax(0,1fr));gap:10px;height:100%;grid-auto-flow:row dense}
 #gemgrid .gt{position:relative;cursor:pointer;overflow:hidden;border-radius:10px;background:#16161a}
 #gemgrid .gt video,#gemgrid .gt img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+#gemgrid .gt.audible::after{content:"♪";position:absolute;right:8px;top:8px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.5);color:rgba(255,255,255,.8);font-size:11px;display:flex;align-items:center;justify-content:center}
 #gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
 @media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
@@ -365,7 +366,7 @@ function sndLabel(){const b=$('#gemsnd');if(!b)return;b.textContent=gv.muted?'So
 let armed=false;
 function armUnlock(){if(armed||sndPref==='1')return;armed=true;
  const evs=['pointerdown','touchstart','touchend','click','keydown'];
- const fire=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#gemsnd'))return;evs.forEach(e=>removeEventListener(e,fire,true));armed=false;remember('1');gv.muted=false;sndLabel();const p=gv.play();if(p&&p.catch)p.catch(()=>{})};
+ const fire=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#gemsnd'))return;evs.forEach(e=>removeEventListener(e,fire,true));armed=false;remember('1');gv.muted=false;if(typeof gemUnlock==='function')gemUnlock();sndLabel();const p=gv.play();if(p&&p.catch)p.catch(()=>{})};
  evs.forEach(e=>addEventListener(e,fire,{capture:true,passive:true}))}
 function gemShow(on){
  gemOn=on;
@@ -431,6 +432,19 @@ function mosaicProbe(grid){if(!grid)return;
   p.onload=set;p.onerror=()=>{t.dataset.ar='1'};p.src=url;
   if(p.complete)set()});
  mosaicLayout(grid)}
+let gemSnd=null,gemSndTimer=null;
+function gemAudible(){const gg=$('#gemgrid');if(!gg)return;
+ const vids=[...gg.querySelectorAll('video')].filter(v=>v.style.display!=='none');
+ if(!vids.length)return;
+ if(gemSnd&&vids.includes(gemSnd)&&!gemSnd.muted)return;
+ if(gemSnd){gemSnd.muted=true;gemSnd.closest('.gt').classList.remove('audible')}
+ const pick=vids[Math.floor(Math.random()*vids.length)];
+ pick.muted=false;pick.play().catch(()=>{pick.muted=true});
+ pick.closest('.gt').classList.add('audible');gemSnd=pick}
+function gemSoundLoop(){if(gemSndTimer)clearInterval(gemSndTimer);
+ gemSndTimer=setInterval(()=>{if(!gemOn||gemMode!=='grid'){clearInterval(gemSndTimer);gemSndTimer=null;return}gemAudible()},9000)}
+function gemUnlock(){try{if(sessionStorage.getItem('gemSnd')!=='1')return}catch(e){return}
+ if(gemOn&&gemMode==='grid'){gemAudible();gemSoundLoop()}}
 let gemIO=null;
 function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const vids=[...gg.querySelectorAll('video')];
@@ -448,10 +462,10 @@ function takeShow(i){const d=deckEl(i);if(!d)return;
  const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
  const gg=$('#gemgrid');
  gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline autoplay preload="auto"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}</div>`}).join('')+'</div>';
- gg.scrollTop=0;gg.style.display='block';mosaicLayout(gg.firstChild);
+ gg.scrollTop=0;gg.style.display='block';mosaicLayout(gg.firstChild);gemSnd=null;
  gg.querySelectorAll('video').forEach(v=>{v.muted=true});gemPlayVisible();
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
-function takeOff(){const gg=$('#gemgrid');if(gemIO){gemIO.disconnect();gemIO=null}gg.querySelectorAll('video').forEach(v=>{v.pause();delete v.dataset.on});gg.innerHTML='';gg.style.display='none';gg.scrollTop=0;
+function takeOff(){const gg=$('#gemgrid');if(gemIO){gemIO.disconnect();gemIO=null}if(gemSndTimer){clearInterval(gemSndTimer);gemSndTimer=null}gemSnd=null;gg.querySelectorAll('video').forEach(v=>{v.pause();delete v.dataset.on});gg.innerHTML='';gg.style.display='none';gg.scrollTop=0;
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function setS(i){if(gemOn){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
  document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
