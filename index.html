@@ -447,6 +447,7 @@ function mosaicLayout(grid){if(!grid)return;
   if(!best||score<best.score)best={cols,sc,score}}
  if(!best)return;
  const cols=best.cols,sc=Math.min(1.35,best.sc);
+ const minW=Math.min(...cols.map(c=>wf(c)*sc));const gut=Math.max(3,Math.min(16,Math.round(minW*0.025)));
  const spread=W*1.0>0;
  cols.forEach(c=>{
   const col=document.createElement('div');col.className='gcol';
@@ -454,11 +455,11 @@ function mosaicLayout(grid){if(!grid)return;
   col.style.flex='0 0 '+cw+'px';col.style.width=cw+'px';
   const hs=c.map(t=>Math.round(cw/(+t.dataset.r)));
   const used=hs.reduce((a,b)=>a+b,0);
-  const g=c.length>1?Math.max(2,Math.min(gap*2.2,(H-used)/(c.length-1))):0;
+  const g=c.length>1?gut:0;
   col.style.gap=g+'px';col.style.justifyContent='center';
   c.forEach((t,k)=>{t.style.width='100%';t.style.height=hs[k]+'px';t.style.flex='0 0 '+hs[k]+'px';col.appendChild(t)});
   grid.appendChild(col)});
- grid.style.display='flex';grid.style.gap=gap+'px';grid.style.alignItems='stretch';
+ grid.style.display='flex';grid.style.gap=gut+'px';grid.style.alignItems='stretch';
  grid.style.justifyContent='space-between'}
 function mosaicProbe(grid){if(!grid)return;
  [...grid.children].forEach(t=>{if(t.dataset.ar)return;
