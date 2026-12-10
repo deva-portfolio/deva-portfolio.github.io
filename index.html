@@ -53,15 +53,15 @@ h2{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.02em;margin-b
 #hint{position:fixed;bottom:22px;left:5vw;z-index:20;font-size:12px;letter-spacing:.25em;color:var(--mut);text-transform:uppercase}
 header{transition:opacity .35s}
 body.contact-on header{opacity:0;pointer-events:none}
-body.gem-on #count,body.gem-on #hint{opacity:0}
-body.gem-on #wa,body.svc-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:none}
+body.gem-on #hint{opacity:0}
+body.gem-on #wa,body.svc-on #wa{opacity:0;visibility:hidden;transform:translateY(14px) scale(.8);pointer-events:none}
+body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!important}
 #wa{transition:opacity .45s ease,transform .45s ease}
 #gem{position:fixed;inset:0;z-index:30;background:#0a0a0b;opacity:0;pointer-events:none;transition:opacity .55s ease}
 #gem.on{opacity:1;pointer-events:auto}
 #gem video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
 #gemsnd{position:absolute;right:28px;bottom:28px;z-index:31;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
 #gemsnd:hover{background:rgba(0,0,0,.7)}
-#count{position:fixed;bottom:22px;right:110px;z-index:20;font-size:12px;letter-spacing:.25em;color:var(--mut)}
 #modal{position:fixed;inset:0;z-index:50;background:#0a0a0b;display:none;align-items:center;justify-content:center;padding:5vw}
 #modal.on{display:flex}
 #modal .box{width:min(1100px,100%);height:80vh;max-height:80vh;background:#000;border-radius:12px;overflow:hidden;display:flex;justify-content:center;align-items:center}
@@ -95,7 +95,7 @@ body.gem-on #wa,body.svc-on #wa{opacity:0;transform:translateY(14px) scale(.8);p
 .wa-tip{position:absolute;right:76px;white-space:nowrap;background:#fff;color:#111;font:500 14px var(--f);padding:10px 16px;border-radius:14px;opacity:0;transform:translateX(10px);transition:.4s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #wa:hover .wa-tip,#wa.hi .wa-tip{opacity:1;transform:none}
 .contact-logo{height:64px;margin-bottom:28px;align-self:flex-start}
-@media(max-width:760px){#count{display:block;right:88px;bottom:26px;font-size:10px}#hint{display:none}#wa{right:16px;bottom:16px;width:56px;height:56px}.svc-item p{font-size:16px}}
+@media(max-width:760px){#hint{display:none}#wa{right:16px;bottom:16px;width:56px;height:56px}.svc-item p{font-size:16px}}
 
 .pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.pv.ready{opacity:1}
 .card:hover .play{background:var(--acc)}
@@ -130,8 +130,6 @@ body.gem-on #wa,body.svc-on #wa{opacity:0;transform:translateY(14px) scale(.8);p
 
 .dc .dcp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;transition:opacity .2s}
 .dc.playing .dcp{opacity:0}
-#gemgrid .gt.v::after{content:'\25B6';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.55);color:#fff;font:400 12px/40px 'DM Sans',sans-serif;text-align:center;text-indent:2px;opacity:.72;transition:opacity .25s ease,transform .25s ease;pointer-events:none;z-index:3}
-#gemgrid .gt.v:hover::after{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
 #gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
 @media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}#wa{bottom:84px;right:8px;width:56px;height:56px}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
@@ -147,7 +145,7 @@ body.gem-on #wa,body.svc-on #wa{opacity:0;transform:translateY(14px) scale(.8);p
   <nav id="nav"></nav>
 </header>
 <div id="dots"></div>
-<div id="hint">Scroll · Swipe · Arrow keys</div><div id="count">01 / 04</div>
+<div id="hint">Scroll · Swipe · Arrow keys</div>
 
 <main id="stage">
   <section class="panel" id="home">
@@ -537,7 +535,7 @@ function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
 function warmGrid(i){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
  if(gg.dataset.s===String(i)&&gg.firstChild){return}
  const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
- gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt${isV(p)?' v':''}" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
+ gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
  gg.dataset.s=String(i);gg.style.display='flex';gg.classList.add('warm');
  gg.querySelectorAll('.gt').forEach(t=>{
   if(t._snd)return;t._snd=1;
@@ -548,7 +546,8 @@ function warmGrid(i){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
  gg.querySelectorAll('video').forEach(v=>{v.muted=true;if(!v._mr){v._mr=1;v.addEventListener('loadedmetadata',()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})}});
  gemPlayVisible();
  setTimeout(()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2);gemPlayVisible()},700)}
-function takeShow(i){const d=deckEl(i);if(!d)return;
+let gridJustClosed=false;
+function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  warmGrid(i);
  gemOn=true;gemMode='grid';gemIdx=i;
  gv.pause();gv.style.display='none';$('#gemsnd').style.display='none';
@@ -581,26 +580,31 @@ function openM(i){const p=PROJECTS[i],m=p.media;let h='';
 function closeM(){$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;sync()}
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
 
-function go(i){document.body.classList.toggle('contact-on',i===P.length-1);document.body.classList.toggle('svc-on',i===1);$('#hint').style.display=(i===0?'':'none');if(i===1&&cur!==1)setS(0);if(i<0||i>=P.length||i===cur&&P[i].classList.contains('on'))return;cur=i;
+function go(i){if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');const g=$('#gemgrid');if(g){g.classList.add('warm')}}catch(e){}}
+ document.body.classList.toggle('contact-on',i===P.length-1);document.body.classList.toggle('svc-on',i===1);$('#hint').style.display=(i===0?'':'none');if(i===1&&cur!==1)setS(0);if(i<0||i>=P.length||i===cur&&P[i].classList.contains('on'))return;cur=i;
  P.forEach((p,j)=>p.classList.toggle('on',j===i));
  document.querySelectorAll('#nav a').forEach((a,j)=>a.classList.toggle('on',j===i));
  document.querySelectorAll('#dots i').forEach((a,j)=>a.classList.toggle('on',j===i));
- $('#count').textContent=`0${i+1} / 0${P.length}`;
  sync();
  if(location.hash!=='#'+NAMES[i].toLowerCase())history.replaceState(null,'','#'+NAMES[i].toLowerCase());
 }
 function step(d){if(lock)return;
- if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;takeOff();
-    if(d>0){lock=true;if(gemIdx>=SERVICES.length-1)go(P.length-1);else setS(gemIdx+1);setTimeout(()=>lock=false,700)}return}
+ if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;takeOff();gridJustClosed=true;
+    lock=true;setTimeout(()=>lock=false,600);return}
    gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
   const dk=deckEl(si);
-  if(dk&&d>0){lock=true;takeShow(si);setTimeout(()=>lock=false,700);return}
+  if(dk&&d>0){
+   if(gridJustClosed){gridJustClosed=false;
+    if(si>=SERVICES.length-1){lock=true;go(P.length-1);setTimeout(()=>lock=false,900);return}
+    lock=true;setS(si+1);setTimeout(()=>lock=false,700);return}
+   lock=true;takeShow(si);setTimeout(()=>lock=false,700);return}
   if(d>0&&si===3){lock=true;gemShow(true);setTimeout(()=>lock=false,700);return}
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);setTimeout(()=>lock=false,700);return}}
  if(gemOn)gemShow(false);lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
  setTimeout(()=>lock=false,1000)}
 function galCanScroll(g,d){if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 function canScroll(el,d){const g=el.closest('#grid')||el.closest('.gal.open');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
+addEventListener('pointerdown',()=>{gridJustClosed=false},{passive:true});
 addEventListener('wheel',e=>{if($('#modal').classList.contains('on')||canScroll(e.target,e.deltaY))return;if(Math.abs(e.deltaY)>20)step(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeM();if(['ArrowDown','ArrowRight','PageDown'].includes(e.key))step(1);if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key))step(-1)});
 let ty=0;addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
