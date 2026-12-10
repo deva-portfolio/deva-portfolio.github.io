@@ -108,6 +108,20 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 .pv-pane.v9{grid-template-columns:repeat(2,1fr);grid-template-rows:1fr;align-content:center;gap:14px}
 .card.vert{aspect-ratio:9/16}
 .pv-pane .card.vert{height:100%;width:auto;aspect-ratio:9/16;max-height:100%;max-width:100%;justify-self:center;align-self:center;grid-row:auto}
+#sprev{transition:height .5s ease}
+.gal{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(50px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.gal.on{opacity:1;transform:none;pointer-events:auto}
+.gal.past{transform:translateY(-50px)}
+.gal:not(.open) .card{position:absolute;top:50%;left:50%;width:100%;aspect-ratio:16/9;opacity:0;pointer-events:none;backface-visibility:hidden;transform:translate(-50%,-50%) rotateY(-75deg);transition:opacity .45s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.gal:not(.open) .card.vert{width:auto;height:100%;aspect-ratio:9/16;max-width:100%}
+.gal:not(.open) .card.live{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.gal:not(.open) .card.live:hover{transform:translate(-50%,-50%) scale(1.01)}
+.gal.open{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start;overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-width:thin}
+.gal.open .card{position:relative;top:auto;left:auto;width:100%;height:auto;aspect-ratio:16/10;opacity:1;pointer-events:auto;transform:none}
+.gal.open .card.vert{aspect-ratio:9/16;width:100%;height:auto}
+.gal.open .card:hover{transform:translateY(-4px)}
+#sprev.tall{height:58vh}
+@media(max-width:760px){#sprev.tall{height:56vh}.gal.open{grid-template-columns:repeat(2,1fr);gap:10px}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#fff;color:#111;padding:10px 18px;border-radius:30px;font:500 14px var(--f);opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -195,10 +209,10 @@ const PROJECTS=[
 ];
 const SERVICES=[
  ["Short-form Reels","Vertical, fast-paced content built for Instagram, TikTok and Shorts.",["Hooks & pacing","Captions","Trending audio"],"reels",["Reel","80s"]],
- ["Promo Videos","Cinematic brand and product films that sell.",["Concept","Shooting","Colour grade"],"promo",["Promo 01","Promo 02","Iftar Promo"]],
+ ["Promo Videos","Cinematic brand and product films that sell.",["Concept","Shooting","Colour grade"],"promo",["Promo 01","Promo 02","Iftar Promo","Resan Promo"]],
  ["Interviews","Clean multi-cam interviews with crisp audio and lighting.",["Multi-cam","Pro audio","Lighting"],"interview",["Link Development Interview"]],
  ["Video Editing","Cutting, colour grading, sound design and motion graphics.",["Colour","Sound design","Motion graphics"],"film",["Gitex","The Grand Egyptian Museum","3nd 3mr"]],
- ["Photography","Portraits, products, events and lifestyle.",["Portraits","Products","Events","Lifestyle"],"photo",["Photography 01","Photography 04","Photography 07"]]
+ ["Photography","Portraits, products, events and lifestyle.",["Portraits","Products","Events","Lifestyle"],"photo",["Photography 01","Photography 02","Photography 03","Photography 04","Photography 05","Photography 06","Photography 07","Photography 08","Photography 09","Photography 10","Photography 11","Photography 12"]]
 ];
 const LABEL={all:"All",reels:"Reels",promo:"Promo",film:"Films",interview:"Interviews",editing:"Editing",photo:"Photography"};
 /* ================================================= */
@@ -217,18 +231,21 @@ function cardHTML(p,i){const gr=`linear-gradient(135deg,hsl(${(i*53)%360} 40% 18
  return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()" onerror="this.style.display='none'"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div><div class="ov"><small>${LABEL[p.type]}</small><b>${p.title}</b></div></div>`}
 const iol=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target.querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}iol.unobserve(e.target)})},{rootMargin:'500px'});
 const io=new IntersectionObserver(es=>{es.forEach(e=>e.target.dataset.vis=e.isIntersecting?'1':'0');sync()},{threshold:.25});
-function sync(){document.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src'))return;const c=v.closest('.card'),pan=v.closest('.panel'),pp=v.closest('.pv-pane');
- const act=!modalOpen&&pan.classList.contains('on')&&(!pp||pp.classList.contains('on'))&&c.dataset.vis==='1';
+function sync(){document.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src'))return;const c=v.closest('.card'),pan=v.closest('.panel'),pp=v.closest('.pv-pane'),gal=v.closest('.gal');
+ const gOK=!gal||(gal.classList.contains('on')&&(gal.classList.contains('open')||c.classList.contains('live')));
+ const act=!modalOpen&&pan.classList.contains('on')&&(!pp||pp.classList.contains('on'))&&gOK&&c.dataset.vis==='1';
  if(act){if(v.paused)v.play().catch(()=>{})}else if(!v.paused)v.pause()})}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)}
 function hov(c,on){const v=c.querySelector('video.pv');if(!v)return;
  if(on){v.muted=false;const pr=v.play();if(pr)pr.catch(()=>{v.muted=true;v.play().catch(()=>{});toast('🔊 Click anywhere once to enable sound on hover')})}else v.muted=true}
 function bind(){document.querySelectorAll('.card:not([data-b])').forEach(c=>{c.dataset.b=1;io.observe(c);iol.observe(c);c.addEventListener('mouseenter',()=>hov(c,true));c.addEventListener('mouseleave',()=>hov(c,false))})}
 $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0${i+1}</div><h3>${v[0]}</h3><p>${v[1]}</p><ul>${v[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
-$('#sprev').innerHTML=SERVICES.map(v=>{const it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(i=>i>-1);
- return `<div class="pv-pane ${it.length==1?'one':''}${it.some(k=>PROJECTS[k].v)?' v9':''}">${it.length?it.map(i=>cardHTML(PROJECTS[i],i)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`}</div>`}).join('');
+$('#sprev').innerHTML=SERVICES.map((v,i)=>{const it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
+ const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
+ if(i===3)return `<div class="pv-pane v9" data-s="${i}">${inner}</div>`;
+ return `<div class="gal" data-s="${i}">${inner}</div>`}).join('');
 $('#sprog').innerHTML=SERVICES.map((v,i)=>`<i onclick="setS(${i})"></i>`).join('');
-let si=0,gemOn=false;
+let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
 document.body.appendChild(gemEl);
@@ -250,7 +267,21 @@ function gemShow(on){
  gemEl.classList.toggle('on',on);document.body.classList.toggle('gem-on',on);sync()}
 function gemUnmute(){gv.muted=!gv.muted;remember(gv.muted?'0':'1');sndLabel();if(!gv.muted){const p=gv.play();if(p&&p.catch)p.catch(()=>{})}}
 $('#gemsnd').onclick=e=>{e.stopPropagation();gemUnmute()};
-function setS(i){if(gemOn)gemShow(false);si=i;document.querySelectorAll('.svc-item,.pv-pane').forEach((el,j)=>{const k=j%SERVICES.length;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));sync()}
+function galEl(i){return document.querySelector(`.gal[data-s="${i}"]`)}
+function setLive(g,idx){const cards=[...g.querySelectorAll('.card')];if(!cards.length)return;const k=(idx%cards.length+cards.length)%cards.length;g.dataset.idx=k;
+ cards.forEach((c,j)=>c.classList.toggle('live',j===k));
+ const v=cards[k].querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}sync()}
+function openGal(g){galState=1;g.classList.add('open');$('#sprev').classList.add('tall');
+ g.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}});sync()}
+function closeGal(g){galState=0;g.classList.remove('open');$('#sprev').classList.remove('tall');g.scrollTop=0;sync()}
+function setS(i){if(gemOn)gemShow(false);si=i;galState=0;
+ document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
+ document.querySelectorAll('#sprev > *').forEach(el=>{const k=+el.dataset.s;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i);el.classList.remove('open')});
+ document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
+ $('#sprev').classList.remove('tall');
+ const g=galEl(i);if(g)setLive(g,0);
+ sync()}
+setInterval(()=>{if(cur!==1||galState!==0||gemOn||modalOpen)return;const g=galEl(si);if(!g||!g.classList.contains('on'))return;setLive(g,(+g.dataset.idx||0)+1)},3800);
 function fitSvc(){const w=$('#svc');let h=0;w.querySelectorAll('.svc-item').forEach(el=>{h=Math.max(h,el.scrollHeight)});if(h)w.style.height=h+'px'}
 fitSvc();addEventListener('resize',fitSvc);
 setS(0);bind();
@@ -274,11 +305,15 @@ function go(i){document.body.classList.toggle('contact-on',i===P.length-1);$('#h
 }
 function step(d){if(lock)return;
  if(cur===1){if(gemOn){gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
+  const g=galEl(si);
+  if(g&&galState===1){if(galCanScroll(g,d))return;if(d<0){lock=true;closeGal(g);setTimeout(()=>lock=false,700);return}}
+  else if(g&&galState===0&&d>0){lock=true;openGal(g);setTimeout(()=>lock=false,700);return}
   if(d>0&&si===3){lock=true;gemShow(true);setTimeout(()=>lock=false,700);return}
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);setTimeout(()=>lock=false,700);return}}
  if(gemOn)gemShow(false);lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
  setTimeout(()=>lock=false,1000)}
-function canScroll(el,d){const g=el.closest('#grid');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
+function galCanScroll(g,d){if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
+function canScroll(el,d){const g=el.closest('#grid')||el.closest('.gal.open');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 addEventListener('wheel',e=>{if($('#modal').classList.contains('on')||canScroll(e.target,e.deltaY))return;if(Math.abs(e.deltaY)>20)step(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeM();if(['ArrowDown','ArrowRight','PageDown'].includes(e.key))step(1);if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key))step(-1)});
 let ty=0;addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
