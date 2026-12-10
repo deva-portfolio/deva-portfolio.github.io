@@ -127,10 +127,14 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 @keyframes dcOutW{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}78%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.80)) scale(.975)}88%{opacity:.7;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.92)) scale(.96)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 1.04)) scale(.95)}}}
 @keyframes dcInW{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.22)) scale(.96)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
 .deck[data-mode="wide"] .dc.out{animation-name:dcOutW}
-.deck[data-mode="wide"] .dc.in{animation-name:dcInW;animation-duration:.52s}
-.deck .dc.out{animation:dcOut .62s linear both;z-index:0!important;pointer-events:none}
+.deck[data-mode="wide"] .dc.in{animation:none}
+.deck .dc.out{animation:dcOut .75s linear both;z-index:0!important;pointer-events:none}
+.deck[data-mode="stack"] .dc.out,.deck[data-mode="wide"] .dc.out{z-index:9!important}
+.deck.flipping .dc{transition:transform .7s linear,opacity .3s ease,filter .3s ease}
 .deck .dc.in{animation:dcIn .46s cubic-bezier(.16,.84,.24,1) both}
 .deck[data-mode="stack"] .dc.in{animation:none}
+@keyframes dcFade{from{opacity:0}to{opacity:1}}
+.deck .dc.fadein{animation:dcFade .34s linear both}
 @media (prefers-reduced-motion:reduce){.deck .dc.out,.deck .dc.in{animation-duration:.01s!important}}
 .deck .dc video,.deck .dc img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#101014}
 .hero-pull{--pb:11px}
@@ -461,9 +465,9 @@ function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(
  if(cw>mw){cw=mw;ch=Math.round(cw/AR)}
  ch=Math.max(140,ch);cw=Math.max(80,cw);
  d.dataset.mode=mode;
- d.dataset.peek=String(Math.round(ch*(mode==='stack'?0.127:0.055)));
+ d.dataset.peek=String(Math.round(ch*0.16));
  d.style.setProperty('--dcw',cw+'px');d.style.setProperty('--dch',ch+'px');
- d.style.setProperty('--dcshift',mode==='stack'?(wide?'0px':Math.round(boxH*0.031)+'px'):(mob?'-48px':'0px'));
+ d.style.setProperty('--dcshift',mode==='stack'?(wide?'0px':Math.round(boxH*0.042)+'px'):(mob?'-48px':'0px'));
  d.style.setProperty('--dcleft',mob?'0px':'-10px');
 }
 function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
@@ -474,7 +478,7 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   const a=((j-ph)%n+n)%n;
   let tf,op=1,bl=0,z=n-a;
   if(a===0){tf='translate(-50%,-50%) translate(0px,0px) scale(1)'}
-  else{const k=Math.min(a,3),sc=mode==='stack'?0.145:0.02;tf='translate(-50%,-50%) translate(0px,'+(-k*peek)+'px) scale('+(1-sc*k).toFixed(3)+')';op=a<=3?1:0;if(a>3)z=0}
+  else{const k=Math.min(a,3),sc=0.20;tf='translate(-50%,-50%) translate(0px,'+(-k*peek)+'px) scale('+(1-sc*k).toFixed(3)+')';op=a<=3?1:0;if(a>3)z=0}
   if(c.classList.contains('out')){op=1;bl=0;z=0}
   c.style.width=W+'px';c.style.height=H+'px';
   if(false)bl=0;
@@ -494,17 +498,23 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
 }
 function turnDeck(i){silenceAll();const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
  const n=cards.length,ph=((+d.dataset.ph||0)%n+n)%n;
- const front=cards[ph];if(front)front.classList.add('out');
+ const front=cards[ph];
+ if(front){const fv=front.querySelector('video');if(fv&&!fv.paused){try{fv.pause()}catch(e){}}front.classList.add('out')}
  const next=cards[(ph+1)%n];
- d.dataset.ph=(ph+1)%n;
- layoutDeck(i);
- if(next){next.classList.remove('in');void next.offsetWidth;next.classList.add('in');
-  clearTimeout(d._it);d._it=setTimeout(()=>next.classList.remove('in'),500)}
+ const stack=d.dataset.mode==='stack';
+ const advance=()=>{d.dataset.ph=(ph+1)%n;layoutDeck(i);
+  if(next){next.classList.remove('in');void next.offsetWidth;next.classList.add('in');
+   clearTimeout(d._it);d._it=setTimeout(()=>next.classList.remove('in'),500)}};
+ clearTimeout(d._pt);d.classList.add('flipping');d._pt=setTimeout(()=>d.classList.remove('flipping'),760)
+ advance()
  clearTimeout(d._ot);d._ot=setTimeout(()=>{
-  cards.forEach(c=>{if(!c.classList.contains('out'))return;c.style.transition='none';c.classList.remove('out');});
+  const outs=cards.filter(c=>c.classList.contains('out'));
+  outs.forEach(c=>{c.style.transition='none';c.classList.remove('out')});
   layoutDeck(i);
+  outs.forEach(c=>c.classList.add('fadein'));
   requestAnimationFrame(()=>cards.forEach(c=>{c.style.transition=''}));
- },760)}
+  clearTimeout(d._ft);d._ft=setTimeout(()=>outs.forEach(c=>c.classList.remove('fadein')),380);
+ },840)}
 function planMosaic(n,R,W,H,g){
  const parts=[];
  const walk=(left,cur)=>{if(left===0){parts.push(cur.slice());return}
