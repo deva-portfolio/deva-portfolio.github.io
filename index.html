@@ -412,7 +412,7 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   const v=c.querySelector('video');if(!v)return;
   if(a===0){if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;v.play().catch(()=>{});
    if(!v._arHooked){v._arHooked=1;v.addEventListener('loadedmetadata',()=>{sizeDeck(i);layoutDeck(i)},{once:true})}}
-  else if(!v.paused)v.pause()})}
+  else{if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;if(v.paused)v.play().catch(()=>{})}})}
 function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
  d.dataset.ph=((+d.dataset.ph||0)+1)%cards.length;
  layoutDeck(i)}
@@ -485,7 +485,7 @@ function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const start=v=>{if(v.dataset.on==='1'||!v.getAttribute('src'))return;v.dataset.on='1';v.muted=true;v.play().catch(()=>{delete v.dataset.on})};
  if(!gemIO&&'IntersectionObserver'in window){
   gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
-   if(e.isIntersecting){if(playing()<cap)start(v)}else if(!v.paused)v.pause()})},{root:gg,rootMargin:'160px'})}
+   if(e.isIntersecting){if(playing()<cap)start(v)}})},{root:gg,rootMargin:'160px'})}
  vids.forEach(v=>gemIO?gemIO.observe(v):start(v))}
 function takeShow(i){const d=deckEl(i);if(!d)return;
  gemOn=true;gemMode='grid';gemIdx=i;
