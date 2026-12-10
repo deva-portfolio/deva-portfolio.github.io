@@ -377,7 +377,7 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,8).join(',')}">${it.slice(0,8).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,8).join(',')}">${it.slice(0,8).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
@@ -433,7 +433,11 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   if(!v._pl){v._pl=1;v.addEventListener('playing',()=>c.classList.add('playing'),{once:true})}
   if(a===0){if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;v.play().catch(()=>{})}
   else{if(!v.getAttribute('src'))return;v.muted=true;if(v.paused)v.play().catch(()=>{})}
- });
+  })
+ const curPh=String(ph);
+ if(d.dataset.cur!==curPh){d.dataset.cur=curPh;const fv=cards[ph]&&cards[ph].querySelector('video');
+  if(fv){try{fv.currentTime=0}catch(e){}fv.muted=true;const pr=fv.play();if(pr&&pr.catch)pr.catch(()=>{})}
+  armFlip(i)}
 }
 function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
  const n=cards.length,ph=((+d.dataset.ph||0)%n+n)%n;
@@ -568,7 +572,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
 function takeOff(){const gg=$('#gemgrid');gemSnd=null;gg.classList.add('warm');gg.style.display='flex';
  clearTimeout(takeOff._t);takeOff._t=setTimeout(()=>document.body.classList.remove('svc-hide'),600);
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
-function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
+function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
  const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
  its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
  pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)el.classList.remove('on')});
@@ -576,13 +580,19 @@ function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();els
  setS._in=setTimeout(()=>{if(tk!==setS._tk)return;
    const a=its[i];if(a){a.classList.remove('past');a.classList.add('on')}
    const b=pvs.find(e=>+e.dataset.s===i);if(b){b.classList.remove('past');b.classList.add('on')}
-   fitSvc()},300);
+   fitSvc();armFlip(i)},300);
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
  fitSvc();const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
  if(cur===1)warmGrid(i);
  clearTimeout(setS._t);setS._t=setTimeout(()=>{const dd=deckEl(si);if(dd){fitSvc();layoutDeck(si)}},450);
  sync()}
-setInterval(()=>{if(cur!==1||galState!==0||gemOn||modalOpen)return;const d=deckEl(si);if(!d||!d.classList.contains('on'))return;turnDeck(si)},2600);
+function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
+ clearTimeout(d._flipT);const tok=(d._ftok=(d._ftok||0)+1);
+ const go=()=>{if(d._ftok!==tok)return;if(+d.dataset.s!==si)return;if(cur!==1||galState!==0||gemOn||modalOpen||!d.classList.contains('on')){d._flipT=setTimeout(go,500);return}turnDeck(i)};
+ d._flipT=setTimeout(go,3000);
+ const ph=((+d.dataset.ph||0)%cards.length+cards.length)%cards.length;
+ const v=cards[ph]&&cards[ph].querySelector('video');
+ if(v){if(v._fe)v.removeEventListener('ended',v._fe);v._fe=()=>go();v.addEventListener('ended',v._fe,{once:true})}}
 function fitSvc(){const w=$('#svc');const its=[...w.querySelectorAll('.svc-item')];if(!its.length)return;
  let h=0;its.forEach(el=>{const k=[...el.children];if(k.length)h=Math.max(h,Math.max(...k.map(c=>c.offsetTop+c.offsetHeight)))});
  w.style.height=Math.round(h)+'px'}
@@ -595,7 +605,7 @@ function openM(i){const p=PROJECTS[i],m=p.media;let h='';
  else if(m.video)h=`<video src="${m.video}" controls autoplay playsinline></video>`;
  else if(m.img)h=`<img src="${m.img}" alt="">`;
  $('#box').innerHTML=h;$('#modal').classList.add('on');modalOpen=true;const mv=$('#box video');if(mv){const pr=mv.play();if(pr)pr.catch(()=>{mv.muted=true;mv.play().catch(()=>{})})}sync()}
-function closeM(){$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;sync()}
+function closeM(){$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;if(cur===1&&galState===0)armFlip(si);sync()}
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
 
 let goTok=0;
