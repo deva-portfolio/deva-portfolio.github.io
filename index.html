@@ -340,7 +340,7 @@ function isV(p){return !p.media.img}
 function vsrc(p){return p.src||`assets/videos/${slug(p.title)}.mp4`}
 function psrc(p){return p.poster||`assets/posters/${slug(p.title)}.jpg`}
 function cardHTML(p,i){const gr=`linear-gradient(135deg,hsl(${(i*53)%360} 40% 18%),#0a0a0b)`;const bg=p.thumb?`background-image:url('${p.thumb}'),${gr}`:`background:${gr}`;
- return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()" onerror="this.style.display='none'"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div><div class="ov"><small>${LABEL[p.type]}</small><b>${p.title}</b></div></div>`}
+ return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()" onerror="this.style.display='none'"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div></div>`}
 const iol=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target.querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}iol.unobserve(e.target)})},{rootMargin:'500px'});
 const io=new IntersectionObserver(es=>{es.forEach(e=>e.target.dataset.vis=e.isIntersecting?'1':'0');sync()},{threshold:.25});
 function sync(){document.querySelectorAll('video.pv').forEach(v=>{if(!v.getAttribute('src'))return;const c=v.closest('.card'),pan=v.closest('.panel'),pp=v.closest('.pv-pane');
@@ -354,7 +354,7 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{const it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
  if(i===3)return `<div class="pv-pane v9" data-s="${i}">${inner}</div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:0.5625,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.join(',')}">${it.map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}<b>${p.title}</b></figure>`}).join('')}</div>`}).join('');
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:0.5625,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.join(',')}">${it.map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
@@ -448,7 +448,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;
  gv.pause();gv.style.display='none';$('#gemsnd').style.display='none';
  const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
  const gg=$('#gemgrid');
- gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline autoplay preload="auto"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}<b>${p.title}</b></div>`}).join('')+'</div>';
+ gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline autoplay preload="auto"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}</div>`}).join('')+'</div>';
  gg.scrollTop=0;gg.style.display='block';mosaicProbe(gg.firstChild);
  gg.querySelectorAll('video').forEach(v=>{v.muted=true});gemPlayVisible();
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
