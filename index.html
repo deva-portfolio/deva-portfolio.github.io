@@ -481,9 +481,10 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   if(a===0){if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;v.play().catch(()=>{})}
   else{if(!v.getAttribute('src'))return;v.muted=true;if(v.paused)v.play().catch(()=>{})}
   })
+ if(d.dataset.pre!=='1'){d.dataset.pre='1';cards.forEach(c=>{const pv=c.querySelector('video');if(pv&&pv.dataset.src&&!pv.getAttribute('src')){pv.preload='auto';pv.src=pv.dataset.src;try{pv.load()}catch(e){}}})}
  const curPh=String(ph);
  if(d.dataset.cur!==curPh){d.dataset.cur=curPh;const fv=cards[ph]&&cards[ph].querySelector('video');
-  if(fv){try{fv.currentTime=0}catch(e){}fv.muted=true;const pr=fv.play();if(pr&&pr.catch)pr.catch(()=>{})}
+  if(fv){fv.muted=true;const pr=fv.play();if(pr&&pr.catch)pr.catch(()=>{})}
   armFlip(i)}
 }
 function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
