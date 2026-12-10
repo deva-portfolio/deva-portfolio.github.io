@@ -20,7 +20,7 @@ nav a{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--m
 nav a.on,nav a:hover{color:var(--fg)}
 nav a.on:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--acc)}
 #stage{position:fixed;inset:0;z-index:5;perspective:1200px}
-.panel{position:absolute;inset:0;padding:110px 5vw 70px;opacity:0;pointer-events:none;transform:none;transition:none;display:flex;flex-direction:column;justify-content:center}
+.panel{position:absolute;inset:0;padding:110px 5vw 70px;opacity:0;pointer-events:none;transform:none;transition:opacity .3s ease;display:flex;flex-direction:column;justify-content:center}
 .panel.on{opacity:1;pointer-events:auto;transform:none}
 h1{font-size:clamp(44px,9vw,140px);line-height:.92;font-weight:700;letter-spacing:-.03em}
 h1 em{font-style:normal;color:var(--acc)}
@@ -75,7 +75,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 @media(max-width:760px){#hero-img{left:0;right:0;top:0;bottom:auto;width:100%;max-width:100vw;height:46vh;opacity:.85;object-position:50% 6%;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}#home{justify-content:flex-end;padding-bottom:104px}.about-wrap{flex-direction:column;gap:24px;align-items:flex-start}.about-wrap img{height:40vh;max-width:100%}}
 
 .svcwrap{position:relative;height:52vh;width:100%;max-width:min(680px,90vw)}
-.svc-item{position:absolute;inset:0;opacity:0;transform:translateY(70px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.svc-item{position:absolute;inset:0;opacity:0;transform:translateY(70px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
 .svc-item.on{opacity:1;transform:none;pointer-events:auto}
 .svc-item.past{transform:translateY(-70px)}
 .svc-item .n{font-size:clamp(70px,12vw,170px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);line-height:1}
@@ -131,7 +131,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .dc .dcp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;transition:opacity .2s}
 .dc.playing .dcp{opacity:0}
 #gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
-@media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}#wa{bottom:84px;right:8px;width:56px;height:56px}}
+@media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}#wa{bottom:calc(16px + env(safe-area-inset-bottom,0px));right:16px;width:56px;height:56px}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#fff;color:#111;padding:10px 18px;border-radius:30px;font:500 14px var(--f);opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -562,8 +562,14 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
 function takeOff(){const gg=$('#gemgrid');gemSnd=null;gg.classList.add('warm');gg.style.display='flex';
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
- document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
- document.querySelectorAll('#sprev > *').forEach(el=>{const k=+el.dataset.s;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});
+ const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
+ its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
+ pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)el.classList.remove('on')});
+ clearTimeout(setS._in);
+ setS._in=setTimeout(()=>{if(tk!==setS._tk)return;
+   const a=its[i];if(a){a.classList.remove('past');a.classList.add('on')}
+   const b=pvs.find(e=>+e.dataset.s===i);if(b){b.classList.remove('past');b.classList.add('on')}
+   fitSvc()},300);
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
  fitSvc();const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
  if(cur===1)warmGrid(i);
@@ -583,13 +589,19 @@ function openM(i){const p=PROJECTS[i],m=p.media;let h='';
 function closeM(){$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;sync()}
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
 
+let goTok=0;
 function go(i){if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');const g=$('#gemgrid');if(g){g.classList.add('warm')}}catch(e){}}
- document.body.classList.toggle('contact-on',i===P.length-1);document.body.classList.toggle('svc-on',i===1);$('#hint').style.display=(i===0?'':'none');if(i===1&&cur!==1)setS(0);if(i<0||i>=P.length||i===cur&&P[i].classList.contains('on'))return;cur=i;
- P.forEach((p,j)=>p.classList.toggle('on',j===i));
+ document.body.classList.toggle('contact-on',i===P.length-1);document.body.classList.toggle('svc-on',i===1);$('#hint').style.display=(i===0?'':'none');if(i===1&&cur!==1)setS(0);if(i<0||i>=P.length)return;
+ const inn=P[i];if(i===cur&&inn.classList.contains('on'))return;
+ const out=P[cur];cur=i;const tk=++goTok;
  document.querySelectorAll('#nav a').forEach((a,j)=>a.classList.toggle('on',j===i));
  document.querySelectorAll('#dots i').forEach((a,j)=>a.classList.toggle('on',j===i));
  sync();
  if(location.hash!=='#'+NAMES[i].toLowerCase())history.replaceState(null,'','#'+NAMES[i].toLowerCase());
+ if(out===inn){inn.classList.add('on');return}
+ clearTimeout(go._t);
+ out.classList.remove('on');                       // phase 1: outgoing fades out, alone
+ go._t=setTimeout(()=>{if(tk!==goTok)return;inn.classList.add('on')},300);  // phase 2: only after it is fully clear
 }
 function step(d){if(lock)return;
  if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;
