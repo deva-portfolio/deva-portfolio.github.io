@@ -74,7 +74,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 
 @media(max-width:760px){#hero-img{left:0;right:0;top:0;bottom:auto;width:100%;max-width:100vw;height:46vh;opacity:.85;object-position:50% 6%;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}#home{justify-content:flex-end;padding-bottom:104px}.about-wrap{flex-direction:column;gap:24px;align-items:flex-start}.about-wrap img{height:40vh;max-width:100%}}
 
-.svcwrap{position:relative;height:52vh;max-width:min(680px,90vw)}
+.svcwrap{position:relative;height:52vh;width:100%;max-width:min(680px,90vw)}
 .svc-item{position:absolute;inset:0;opacity:0;transform:translateY(70px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .svc-item.on{opacity:1;transform:none;pointer-events:auto}
 .svc-item.past{transform:translateY(-70px)}
@@ -99,7 +99,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 
 .pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.pv.ready{opacity:1}
 .card:hover .play{background:var(--acc)}
-.svc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:stretch;grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
+.svc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:stretch;grid-template-rows:minmax(0,1fr);flex:1 1 auto;align-self:stretch;min-height:0}
 .svc-layout>div:first-child{display:flex;align-items:center;min-height:0}
 #services{padding:100px 5vw 20px}
 #sprev{position:relative;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%)}
