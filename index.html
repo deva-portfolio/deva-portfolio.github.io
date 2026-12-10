@@ -552,6 +552,9 @@ function mosaicLayout(grid){if(!grid)return;
  G.style.gap=g+'px';G.style.width='100%';G.style.overflow='visible';
  if(plan.mode==='rows'){G.style.alignItems='stretch';G.style.justifyContent='space-between';G.style.height=H+'px'}
  else{G.style.alignItems='center';G.style.justifyContent='space-between';G.style.height='auto'}
+ const fitMosaic=()=>{G.style.transform='';const gh=G.getBoundingClientRect().height;if(gh>H+1&&gh>0){G.style.transformOrigin='center center';G.style.transform='scale('+(H/gh).toFixed(4)+')'}};
+ fitMosaic();
+
 }
 function mosaicProbe(grid){if(!grid)return;
  [...grid.children].forEach(t=>{if(t.dataset.ar)return;
@@ -685,7 +688,7 @@ function step(d){if(lock)return;
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);holdLock(620);return}}
  if(gemOn)gemShow(false);lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
  holdLock(560)}
-function galCanScroll(g,d){if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
+function galCanScroll(g,d){if(!g)return false;const cs=getComputedStyle(g);if(cs.overflowY==='hidden'&&cs.overflowX==='hidden')return false;if(g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 function canScroll(el,d){const g=el.closest('#grid')||el.closest('.gal.open');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 addEventListener('pointerdown',()=>{gridJustClosed=false},{passive:true});
 addEventListener('wheel',e=>{if($('#modal').classList.contains('on')||canScroll(e.target,e.deltaY))return;if(Math.abs(e.deltaY)>20){if(lock){extendLock(300);return}step(e.deltaY>0?1:-1)}},{passive:true});
