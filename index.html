@@ -135,7 +135,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
   <section class="panel" id="services">
     <div class="tag">What I do</div>
     <div class="svc-layout"><div><div class="svcwrap" id="svc"></div><div id="sprog"></div><div class="svc-hint">Scroll to explore services</div></div><div id="sprev"></div></div>
-    <div id="gem"><video id="gemv" poster="assets/posters/the-grand-egyptian-museum.jpg" muted loop playsinline preload="none" data-src="assets/videos/the-grand-egyptian-museum.mp4"></video><button id="gemsnd" aria-label="Turn sound on">Sound off</button></div>
+    <div id="gem"><video id="gemv" muted loop playsinline preload="none" disablepictureinpicture oncontextmenu="return false"></video><button id="gemsnd" aria-label="Turn sound on">Sound off</button></div>
   </section>
 
   <section class="panel" id="about">
@@ -228,7 +228,8 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map(v=>{const it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(i=>i>-1);
  return `<div class="pv-pane ${it.length==1?'one':''}${it.some(k=>PROJECTS[k].v)?' v9':''}">${it.length?it.map(i=>cardHTML(PROJECTS[i],i)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`}</div>`}).join('');
 $('#sprog').innerHTML=SERVICES.map((v,i)=>`<i onclick="setS(${i})"></i>`).join('');
-let si=0,gemOn=false;
+let si=0,gemOn=false,gemIdx=0;
+const INTERLUDE={reels:"reel",promo:"promo-01",interview:"link-development-interview",film:"the-grand-egyptian-museum",photo:"80s"};
 const gv=$('#gemv'),gemEl=$('#gem');
 document.body.appendChild(gemEl);
 let sndPref=null;try{sndPref=sessionStorage.getItem('gemSnd')}catch(e){}
@@ -239,9 +240,13 @@ function armUnlock(){if(armed||sndPref==='1')return;armed=true;
  const evs=['pointerdown','touchstart','touchend','click','keydown'];
  const fire=ev=>{if(ev&&ev.target&&ev.target.closest&&ev.target.closest('#gemsnd'))return;evs.forEach(e=>removeEventListener(e,fire,true));armed=false;remember('1');gv.muted=false;sndLabel();const p=gv.play();if(p&&p.catch)p.catch(()=>{})};
  evs.forEach(e=>addEventListener(e,fire,{capture:true,passive:true}))}
-function gemShow(on){gemOn=on;
- if(on&&!gv.getAttribute('src')){gv.src=gv.dataset.src;gv.load()}
- if(on){gv.muted=(sndPref==='0');sndLabel();const pr=gv.play();
+function gemShow(on,i){
+ gemOn=on;
+ if(on){
+  const idx=(typeof i==='number')?i:si;gemIdx=idx;
+  const slug=INTERLUDE[SERVICES[idx][3]];
+  if(gv.dataset.cur!==slug){gv.dataset.cur=slug;gv.poster=`assets/posters/${slug}.jpg`;gv.src=`assets/videos/${slug}.mp4`;gv.load()}
+  gv.muted=(sndPref==='0');sndLabel();const pr=gv.play();
   if(pr&&pr.catch)pr.catch(()=>{if(!gv.muted){gv.muted=true;sndLabel();const p2=gv.play();if(p2&&p2.catch)p2.catch(()=>{})}armUnlock()});
  }else{gv.pause()}
  gemEl.classList.toggle('on',on);document.body.classList.toggle('gem-on',on);sync()}
@@ -268,8 +273,8 @@ function go(i){document.body.classList.toggle('contact-on',i===P.length-1);$('#h
  if(location.hash!=='#'+NAMES[i].toLowerCase())history.replaceState(null,'','#'+NAMES[i].toLowerCase());
 }
 function step(d){if(lock)return;
- if(cur===1){if(gemOn){gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
-  if(d>0&&si===3){lock=true;gemShow(true);setTimeout(()=>lock=false,700);return}
+ if(cur===1){if(gemOn){const from=gemIdx;gemShow(false);if(d>0){lock=true;if(from>=SERVICES.length-1)go(P.length-1);else setS(from+1);setTimeout(()=>lock=false,700)}return}
+  if(d>0){lock=true;gemShow(true,si);setTimeout(()=>lock=false,700);return}
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);setTimeout(()=>lock=false,700);return}}
  if(gemOn)gemShow(false);lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
  setTimeout(()=>lock=false,1000)}
