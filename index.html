@@ -324,7 +324,7 @@ const PROJECTS=[
 const SERVICES=[
  ["Short-form Reels","Vertical, fast-paced content built for Instagram, TikTok and Shorts.",["Hooks & pacing","Captions","Trending audio"],"reels",["Reel","80s","Christmas","Summer Vibes","Suhur Reel"]],
  ["Promo Videos","Cinematic brand and product films that sell.",["Concept","Shooting","Colour grade"],"promo",["Promo 01","Promo 02","Iftar Promo","Resan Promo","AIO","ICT 2025","ICT 2024","Souhor 2024","S&F 2024","S&F 2025","Souhor 2025","IDC Samah","El Malahy","Noran"]],
- ["Interviews","Clean multi-cam interviews with crisp audio and lighting.",["Multi-cam","Pro audio","Lighting"],"interview",["Link Development Interview"]],
+ ["Interviews","Clean multi-cam interviews with crisp audio and lighting.",["Multi-cam","Pro audio","Lighting"],"interview",["Link Development Interview","IDC Samah","Noran"]],
  ["Video Editing","Cutting, colour grading, sound design and motion graphics.",["Colour","Sound design","Motion graphics"],"film",["Gitex","The Grand Egyptian Museum","3nd 3mr"]],
  ["Photography","Portraits, products, events and lifestyle.",["Portraits","Products","Events","Lifestyle"],"photo",["Photography 01","Photography 02","Photography 03","Photography 04","Photography 05","Photography 06","Photography 07","Photography 08","Photography 09","Photography 10","Photography 11","Photography 12","Aydi 01","Aydi 02","Aydi 03","Aydi 04","Aydi 05","Aydi 06","Aydi 07","Aydi 08","Aydi 09","Aydi 10","Aydi 11","Aydi 12","Aydi 13","Aydi 14","Aydi 15","Aydi 16","Aydi 17","Aydi 18","Aydi 19","Aydi 20","Aydi 21","Aydi 22","Aydi 23","Aydi 24","Aydi 25","Instabug 01","Instabug 02","Instabug 03","Instabug 04","Instabug 05","Instabug 06","Instabug 07","Instabug 08","Instabug 09","Instabug 10","Instabug 11","Instabug 12","Instabug 13","Instabug 14","Instabug 15","Instabug 16","Instabug 17","Instabug 18","Instabug 19","Instabug 20","Instabug 21","Instabug 22","Instabug 23","Instabug 24","Instabug 25","Instabug 26","Instabug 27","Instabug 28","Instabug 29","Instabug 30","Instabug 31","Instabug 32","Instabug 33","Instabug 34","Instabug 35","Proteinea 01","Proteinea 02","Proteinea 03","Proteinea 04","Proteinea 05","Proteinea 06","Proteinea 07","Proteinea 08","Proteinea 09","Proteinea 10","Proteinea 11","Proteinea 12","Resan 01","Resan 02","Resan 03","Resan 04","Resan 05","Resan 06","Resan 07","Resan 08","Resan 09","Resan 10","Resan 11","Resan 12","LinkDev 01","LinkDev 02","LinkDev 03","LinkDev 04","LinkDev 05","LinkDev 06","LinkDev 07","LinkDev 08","LinkDev 09","LinkDev 10","LinkDev 11","LinkDev 12"]]
 ];
@@ -356,7 +356,7 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:0.5625,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.join(',')}">${it.map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async">`}</figure>`}).join('')}</div>`}).join('');
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.join(',')}">${it.map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted loop playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
@@ -404,12 +404,18 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   let a=((j-ph)%n+n)%n;if(a>n/2)a-=n;
   const ang=a*step*Math.PI/180;
   const y=Math.round(-R*Math.sin(ang));
+  const m=c.querySelector('video,img');let rr=0;
+  if(m){if(m.tagName==='VIDEO'){if(m.videoWidth)rr=m.videoWidth/m.videoHeight}else if(m.naturalWidth)rr=m.naturalWidth/m.naturalHeight}
+  if(rr){const bh=parseFloat(getComputedStyle(d).getPropertyValue('--dch'))||300,mw=d.clientWidth*0.92;let w=bh*rr;if(w>mw)w=mw;
+   c.style.width=Math.round(w)+'px';c.style.height=Math.round(w/rr)+'px'}
+  else{c.style.width='';c.style.height=''}
   const sc=Math.max(.45,1-Math.abs(a)*0.2);
   c.style.opacity=String(Math.max(0,1-Math.abs(a)*0.55));
   c.style.zIndex=String(400-Math.abs(a));
   c.style.transform=`translate(-50%,-50%) translateY(calc(var(--dcy,0px) + ${y}px)) scale(${sc})`;
   c.style.pointerEvents=a===0?'auto':'none';c.classList.toggle('front',a===0);
   const v=c.querySelector('video');if(!v)return;
+  if(!v._rr){v._rr=1;v.addEventListener('loadedmetadata',()=>layoutDeck(i),{once:true})}
   if(a===0){if(!v.getAttribute('src')){v.src=v.dataset.src;v.load()}v.muted=true;v.play().catch(()=>{});
    if(!v._arHooked){v._arHooked=1;v.addEventListener('loadedmetadata',()=>{sizeDeck(i);layoutDeck(i)},{once:true})}}
   else{if(!v.getAttribute('src'))return;v.muted=true;if(v.paused)v.play().catch(()=>{})}})}
