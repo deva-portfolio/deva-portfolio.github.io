@@ -440,7 +440,7 @@ function gemShow(on){
   if(gv.dataset.cur!==GEM_SLUG){gv.dataset.cur=GEM_SLUG;gv.poster=`assets/posters/${GEM_SLUG}.jpg`;gv.src=`assets/videos/${GEM_SLUG}.mp4`;gv.load()}
   gv.muted=(sndPref!=='1');sndLabel();const pr=gv.play();
   if(pr&&pr.catch)pr.catch(()=>{if(!gv.muted){gv.muted=true;sndLabel();const p2=gv.play();if(p2&&p2.catch)p2.catch(()=>{})}});
- }else{gv.pause()}
+ }else{silenceAll();gv.pause()}
  gemEl.classList.toggle('on',on);document.body.classList.toggle('gem-on',on);sync()}
 function gemUnmute(){gv.muted=!gv.muted;remember(gv.muted?'0':'1');sndLabel();if(!gv.muted){const p=gv.play();if(p&&p.catch)p.catch(()=>{})}}
 $('#gemsnd').onclick=e=>{e.stopPropagation();gemUnmute()};
@@ -492,7 +492,7 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   if(fv){fv.muted=true;const pr=fv.play();if(pr&&pr.catch)pr.catch(()=>{})}
   armFlip(i)}
 }
-function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
+function turnDeck(i){silenceAll();const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
  const n=cards.length,ph=((+d.dataset.ph||0)%n+n)%n;
  const front=cards[ph];if(front)front.classList.add('out');
  const next=cards[(ph+1)%n];
@@ -591,9 +591,12 @@ function mosaicProbe(grid){if(!grid)return;
  mosaicLayout(grid)}
 let gemSnd=null;
 function gemMuteAll(){document.querySelectorAll('#gemgrid .gt video').forEach(v=>{v.muted=true})}
-function gemSolo(t){const v=t&&t.querySelector('video');if(!v)return;
+function gemSolo(t){if(modalOpen)return;const v=t&&t.querySelector('video');if(!v)return;
  document.querySelectorAll('#gemgrid .gt video').forEach(o=>{if(o!==v)o.muted=true});
  v.muted=false;if(v.paused)v.play().catch(()=>{v.muted=true})}
+function silenceAll(){let any=false;
+ document.querySelectorAll('video').forEach(v=>{if(v.muted)return;v.muted=true;any=true;try{v.pause()}catch(e){}});
+ gemSnd=null;if(any){try{sndLabel()}catch(e){}}}
 function gemUnlock(){}
 function gemUnlock(){try{if(sessionStorage.getItem('gemSnd')!=='1')return}catch(e){return}
  if(gemOn&&gemMode==='grid'){gemAudible();gemSoundLoop()}}
@@ -603,10 +606,11 @@ function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
  const cap=phone?6:16;
  const playing=()=>vids.filter(v=>!v.paused).length;
- const start=v=>{if(v.dataset.on==='1')return;if(!v.getAttribute('src')){if(!v.dataset.src)return;v.src=v.dataset.src;v.load()}v.dataset.on='1';v.muted=true;v.play().catch(()=>{delete v.dataset.on})};
+ const start=v=>{if(v.dataset.on==='1'){if(v.paused)v.play().catch(()=>{});return}if(!v.getAttribute('src')){if(!v.dataset.src)return;v.src=v.dataset.src;v.load()}v.dataset.on='1';v.muted=true;v.play().catch(()=>{delete v.dataset.on})};
  if(!gemIO&&'IntersectionObserver'in window){
   gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
-   if(e.isIntersecting){if(playing()<cap)start(v)}})},{root:gg,rootMargin:'160px'})}
+   if(e.isIntersecting){if(playing()<cap)start(v)}
+   else if(!v.muted){v.muted=true;try{v.pause()}catch(err){}}})},{root:gg,rootMargin:'160px'})}
  vids.forEach(v=>gemIO?gemIO.observe(v):start(v))}
 let suppressWarm=false;
 function warmGrid(i,force){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;if(suppressWarm&&!force)return;
@@ -633,13 +637,13 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  const g2=gg.firstChild;if(g2)mosaicLayout(g2);
  gemPlayVisible();gemMuteAll()
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
-function takeOff(){const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
+function takeOff(){silenceAll();const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
  clearTimeout(takeOff._t);takeOff._t=setTimeout(()=>document.body.classList.remove('svc-hide'),600);
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function killDeck(el){if(!el)return;el.classList.remove('enter');if(!el.classList.contains('on'))return;
  el.style.transition='none';el.style.opacity='0';el.classList.remove('on');void el.offsetWidth;el.style.transition='';el.style.opacity=''}
 function hideDecks(keep){document.querySelectorAll('#sprev > *').forEach(el=>{if(+el.dataset.s!==keep)killDeck(el)})}
-function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
+function setS(i,keepGrid){silenceAll();if(modalOpen)closeM();if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
  const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
  its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
  pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)killDeck(el)});
@@ -668,18 +672,18 @@ function fitSvc(){const w=$('#svc');const its=[...w.querySelectorAll('.svc-item'
  w.style.height=Math.round(h)+'px'}
 fitSvc();addEventListener('resize',fitSvc);
 setS(0);bind();
-function openM(i){const p=PROJECTS[i],m=p.media;let h='';
+function openM(i){silenceAll();const p=PROJECTS[i],m=p.media;let h='';
  if(isV(p)){h=`<video src="${vsrc(p)}" poster="${psrc(p)}" controls autoplay playsinline loop controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false"></video>`;if(m.drive)setTimeout(()=>{const v=$('#box video');if(v&&v.networkState===3)v.outerHTML=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`},2500)}
  else if(m.drive)h=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.youtube)h=`<iframe src="https://www.youtube.com/embed/${m.youtube}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.video)h=`<video src="${m.video}" controls autoplay playsinline></video>`;
  else if(m.img)h=`<img src="${m.img}" alt="">`;
  $('#box').innerHTML=h;$('#modal').classList.add('on');modalOpen=true;const mv=$('#box video');if(mv){const pr=mv.play();if(pr)pr.catch(()=>{mv.muted=true;mv.play().catch(()=>{})})}sync()}
-function closeM(){$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;if(cur===1&&galState===0)armFlip(si);sync()}
+function closeM(){silenceAll();$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;if(cur===1&&galState===0)armFlip(si);sync()}
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
 
 let goTok=0;
-function go(i){if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');const g=$('#gemgrid');if(g){g.classList.add('warm')}}catch(e){}}
+function go(i){silenceAll();if(modalOpen)closeM();if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');const g=$('#gemgrid');if(g){g.classList.add('warm')}}catch(e){}}
  document.body.classList.toggle('contact-on',i===P.length-1);document.body.classList.toggle('svc-on',i===1);$('#hint').style.display=(i===0?'':'none');if(i===1&&cur!==1)setS(0);if(i<0||i>=P.length)return;
  const inn=P[i];if(i===cur&&inn.classList.contains('on'))return;
  const out=P[cur];cur=i;const tk=++goTok;
@@ -692,7 +696,7 @@ function go(i){if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemM
  out.classList.remove('on');                       // phase 1: outgoing fades out, alone
  go._t=setTimeout(()=>{if(tk!==goTok)return;inn.classList.add('on')},260);  // phase 2: only after it is fully clear
 }
-function step(d){if(lock)return;
+function step(d){if(lock)return;if(modalOpen)closeM();
  if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;
     const ni=gemIdx+d;
     if(ni<0){takeOff();gridJustClosed=true;lock=true;holdLock(600);return}
