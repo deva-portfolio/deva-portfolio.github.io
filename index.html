@@ -253,6 +253,8 @@ function gemShow(on,i){
 function gemUnmute(){gv.muted=!gv.muted;remember(gv.muted?'0':'1');sndLabel();if(!gv.muted){const p=gv.play();if(p&&p.catch)p.catch(()=>{})}}
 $('#gemsnd').onclick=e=>{e.stopPropagation();gemUnmute()};
 function setS(i){if(gemOn)gemShow(false);si=i;document.querySelectorAll('.svc-item,.pv-pane').forEach((el,j)=>{const k=j%SERVICES.length;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));sync()}
+function fitSvc(){const w=$('#svc');let h=0;w.querySelectorAll('.svc-item').forEach(el=>{h=Math.max(h,el.scrollHeight)});if(h)w.style.height=h+'px'}
+fitSvc();addEventListener('resize',fitSvc);
 setS(0);bind();
 function openM(i){const p=PROJECTS[i],m=p.media;let h='';
  if(isV(p)){h=`<video src="${vsrc(p)}" poster="${psrc(p)}" controls autoplay playsinline loop controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false"></video>`;if(m.drive)setTimeout(()=>{const v=$('#box video');if(v&&v.networkState===3)v.outerHTML=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`},2500)}
