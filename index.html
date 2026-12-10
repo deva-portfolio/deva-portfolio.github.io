@@ -53,10 +53,11 @@ h2{font-size:clamp(32px,5vw,72px);font-weight:700;letter-spacing:-.02em;margin-b
 #hint{position:fixed;bottom:22px;left:5vw;z-index:20;font-size:12px;letter-spacing:.25em;color:var(--mut);text-transform:uppercase}
 header{transition:opacity .35s}
 body.contact-on header{opacity:0;pointer-events:none}
+body.gem-on #count,body.gem-on #hint{opacity:0}
 #gem{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity .55s ease}
 #gem.on{opacity:1;pointer-events:auto}
 #gem video{width:100%;height:100%;object-fit:cover;display:block}
-#gemsnd{position:absolute;right:24px;bottom:26px;z-index:31;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
+#gemsnd{position:absolute;right:104px;bottom:30px;z-index:31;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
 #gemsnd:hover{background:rgba(0,0,0,.7)}
 #count{position:fixed;bottom:22px;right:110px;z-index:20;font-size:12px;letter-spacing:.25em;color:var(--mut)}
 #modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:5vw}
@@ -66,8 +67,8 @@ body.contact-on header{opacity:0;pointer-events:none}
 #close{position:absolute;top:24px;right:30px;font-size:34px;cursor:pointer;color:#fff;background:none;border:0}
 #hero-img{position:absolute;right:4vw;bottom:0;height:88vh;max-width:46vw;object-fit:cover;object-position:top;pointer-events:none;-webkit-mask-image:linear-gradient(to left,#000 55%,transparent 100%),linear-gradient(to top,transparent 0,#000 18%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to left,#000 55%,transparent 100%),linear-gradient(to top,transparent 0,#000 18%);mask-composite:intersect;opacity:.92}
 .hero-txt{position:relative;z-index:2}
-.about-wrap{display:flex;gap:56px;align-items:center}
-.about-wrap img{height:80vh;max-width:44vw;object-fit:cover;object-position:top;border-radius:0;border:0;filter:none}
+.about-wrap{display:flex;gap:56px;align-items:center;max-height:100%;width:100%}
+.about-wrap img{height:66vh;max-width:40vw;object-fit:cover;object-position:top;border-radius:0;border:0;filter:none}
 
 @media(max-width:760px){#hero-img{left:0;right:0;top:0;bottom:auto;width:100%;max-width:100vw;height:46vh;opacity:.85;object-position:50% 6%;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}#home{justify-content:flex-end;padding-bottom:104px}.about-wrap{flex-direction:column;gap:24px;align-items:flex-start}.about-wrap img{height:40vh;max-width:100%}}
 
@@ -229,7 +230,7 @@ let si=0,gemOn=false;
 const gv=$('#gemv');
 function gemShow(on){gemOn=on;const g=$('#gem');if(on&&!gv.getAttribute('src')){gv.src=gv.dataset.src;gv.load()}
  if(on){gv.muted=true;$('#gemsnd').textContent='Sound off';const pr=gv.play();if(pr)pr.catch(()=>{})}else{gv.pause();gv.muted=true}
- g.classList.toggle('on',on);sync()}
+ g.classList.toggle('on',on);document.body.classList.toggle('gem-on',on);sync()}
 function gemUnmute(){if(!gemOn)return;gv.muted=false;$('#gemsnd').textContent='Sound on'}
 $('#gemsnd').onclick=e=>{e.stopPropagation();gemUnmute()};
 addEventListener('click',()=>{if(gemOn&&gv.muted)gemUnmute()},{passive:true});
