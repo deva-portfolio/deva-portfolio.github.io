@@ -119,15 +119,16 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .deck{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateY(50px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .deck.on{opacity:1;transform:none;pointer-events:auto}
 .deck.past{transform:translateY(-50px)}
-.deck .dc{position:absolute;top:50%;left:50%;margin:0;cursor:pointer;border-radius:var(--dcr,26px);overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .42s cubic-bezier(.16,.84,.24,1),opacity .3s ease,filter .3s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
-@keyframes dcOut{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}100%{opacity:0;filter:blur(11px);transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * -0.34)) scale(.93)}}
-@keyframes dcIn{0%{opacity:0;filter:blur(9px);transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.26)) scale(.955)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
-@keyframes dcOutW{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}100%{opacity:0;filter:blur(20px);transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * -0.3)) scale(.95)}}
-@keyframes dcInW{0%{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.24)) scale(.96)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
+.deck .dc{position:absolute;top:50%;left:50%;margin:0;cursor:pointer;border-radius:0;overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .42s cubic-bezier(.16,.84,.24,1),opacity .3s ease,filter .3s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
+@keyframes dcOut{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.55)) scale(.92)}}}
+@keyframes dcIn{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.26)) scale(.955)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
+@keyframes dcOutW{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.5)) scale(.95)}}}
+@keyframes dcInW{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.22)) scale(.96)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
 .deck[data-mode="wide"] .dc.out{animation-name:dcOutW}
 .deck[data-mode="wide"] .dc.in{animation-name:dcInW;animation-duration:.52s}
 .deck .dc.out{animation:dcOut .42s cubic-bezier(.2,.7,.2,1) both;z-index:0!important;pointer-events:none}
 .deck .dc.in{animation:dcIn .46s cubic-bezier(.16,.84,.24,1) both}
+.deck[data-mode="stack"] .dc.in{animation:none}
 @media (prefers-reduced-motion:reduce){.deck .dc.out,.deck .dc.in{animation-duration:.01s!important}}
 .deck .dc video,.deck .dc img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#101014}
 .hero-pull{--pb:11px}
@@ -468,10 +469,10 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
   const a=((j-ph)%n+n)%n;
   let tf,op=1,bl=0,z=n-a;
   if(a===0){tf='translate(-50%,-50%) translate(0px,0px) scale(1)'}
-  else{const k=Math.min(a,3);tf='translate(-50%,-50%) translate(0px,'+(-k*peek)+'px) scale('+(1-0.012*k).toFixed(3)+')';op=a<=3?1:0;if(a>3)z=0}
+  else{const k=Math.min(a,3),sc=mode==='stack'?0.085:0.02;tf='translate(-50%,-50%) translate(0px,'+(-k*peek)+'px) scale('+(1-sc*k).toFixed(3)+')';op=a<=3?1:0;if(a>3)z=0}
   if(c.classList.contains('out')){op=1;bl=0;z=0}
   c.style.width=W+'px';c.style.height=H+'px';
-  if(a===1&&mode!=='out')bl=3;
+  if(false)bl=0;
   c.style.transform=tf;c.style.opacity=String(op);c.style.filter=bl?('blur('+bl+'px)'):'none';c.style.zIndex=String(z);
   c.style.setProperty('--dcr',Math.round(Math.min(W,H)*0.072)+'px');
   c.style.pointerEvents=a===0?'auto':'none';c.classList.toggle('front',a===0);
