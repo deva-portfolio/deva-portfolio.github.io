@@ -641,6 +641,7 @@ function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();els
  const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
  its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
  pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)killDeck(el)});
+ const nb0=pvs.find(e=>+e.dataset.s===i);if(nb0){nb0.classList.remove('past');nb0.classList.add('on')}
  clearTimeout(setS._in);
  setS._in=setTimeout(()=>{if(tk!==setS._tk)return;
    document.body.classList.remove('svc-hide');
@@ -649,7 +650,8 @@ function setS(i,keepGrid){if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();els
    fitSvc();armFlip(i)},300);
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
  fitSvc();const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
- if(cur===1)warmGrid(i);
+ const nb=pvs.find(e=>+e.dataset.s===i);if(nb){nb.classList.remove('past');nb.classList.add('on')}
+ clearTimeout(setS._wg);if(cur===1)setS._wg=setTimeout(()=>{if(cur===1)warmGrid(i)},220);
  clearTimeout(setS._t);setS._t=setTimeout(()=>{const dd=deckEl(si);if(dd){fitSvc();layoutDeck(si)}},450);
  sync()}
 function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
@@ -700,8 +702,8 @@ function step(d){if(lock)return;
     gg.style.transition='none';gg.classList.add('warm');
     takeOff();
     suppressWarm=true;gemIdx=ni;lock=true;
-    warmGrid(ni,true);
     setS(ni);
+    setTimeout(()=>{if(cur===1&&!gemOn)warmGrid(ni,true)},260);
     setTimeout(()=>{suppressWarm=false;gg.style.transition='';if(cur===1&&!gemOn)warmGrid(si)},700);
     holdLock(620);return}
    gemShow(false);if(d>0){lock=true;setS(4);holdLock(620)}return}
