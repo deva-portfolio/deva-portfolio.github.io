@@ -511,7 +511,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;
  const g2=gg.firstChild;if(g2)mosaicLayout(g2);
  gemPlayVisible();gemMuteAll()
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
-function takeOff(){const gg=$('#gemgrid');if(gemSndTimer){clearInterval(gemSndTimer);gemSndTimer=null}gemSnd=null;gg.classList.add('warm');gg.style.display='block';
+function takeOff(){const gg=$('#gemgrid');gemSnd=null;gg.classList.add('warm');gg.style.display='block';
  gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function setS(i){if(gemOn){if(gemMode==='grid')takeOff();else gemShow(false)}si=i;galState=0;
  document.querySelectorAll('.svc-item').forEach((el,j)=>{el.classList.toggle('on',j===i);el.classList.toggle('past',j<i)});
