@@ -532,7 +532,8 @@ function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
   gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
    if(e.isIntersecting){if(playing()<cap)start(v)}})},{root:gg,rootMargin:'160px'})}
  vids.forEach(v=>gemIO?gemIO.observe(v):start(v))}
-function warmGrid(i){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
+let suppressWarm=false;
+function warmGrid(i){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;if(suppressWarm)return;
  if(gg.dataset.s===String(i)&&gg.firstChild){return}
  const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
  gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
@@ -591,16 +592,15 @@ function go(i){if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemM
 function step(d){if(lock)return;
  if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;
     const ni=gemIdx+d;
-    if(ni>=SERVICES.length){lock=true;setTimeout(()=>lock=false,420);return}
     if(ni<0){takeOff();gridJustClosed=true;lock=true;setTimeout(()=>lock=false,600);return}
-    gemIdx=ni;lock=true;
-    const prevT=gg.style.transition;gg.style.transition='none';
-    setS(ni,true);
-    gg.classList.remove('warm');gg.style.display='flex';
-    mosaicLayout(gg.firstChild);
-    gg.style.transition=prevT;
-    gemMuteAll();gemPlayVisible();
-    setTimeout(()=>lock=false,420);return}
+    // advance to the next section's deck; the grid must not paint during the fade
+    gg.style.transition='none';gg.classList.add('warm');
+    takeOff();
+    if(ni>=SERVICES.length){lock=true;go(P.length-1);setTimeout(()=>{gg.style.transition=''},700);setTimeout(()=>lock=false,900);return}
+    suppressWarm=true;gemIdx=ni;lock=true;
+    setS(ni);
+    setTimeout(()=>{suppressWarm=false;gg.style.transition='';if(cur===1&&!gemOn)warmGrid(si)},700);
+    setTimeout(()=>lock=false,750);return}
    gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
   const dk=deckEl(si);
   if(dk&&d>0){
