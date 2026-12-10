@@ -87,7 +87,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 #sprog i{width:34px;height:3px;border-radius:2px;background:var(--line);cursor:pointer;transition:.4s}
 #sprog i.on{background:var(--acc);width:60px}
 .svc-hint{margin-top:16px;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--mut)}
-#wa{position:fixed;right:24px;bottom:24px;z-index:40;width:62px;height:62px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.45);animation:wafloat 3.2s ease-in-out infinite;text-decoration:none}
+#wa{position:fixed;right:24px;bottom:96px;z-index:40;width:62px;height:62px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.45);animation:wafloat 3.2s ease-in-out infinite;text-decoration:none}
 #wa svg{width:32px;height:32px;fill:#fff}
 #wa:before{content:"";position:absolute;inset:0;border-radius:50%;background:#25D366;animation:wapulse 2.4s infinite;z-index:-1}
 @keyframes wafloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -102,7 +102,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 .svc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;align-items:stretch;grid-template-rows:minmax(0,1fr);flex:1 1 auto;align-self:stretch;min-height:0}
 .svc-layout>div:first-child{display:flex;align-items:center;min-height:0}
 #services{padding:100px 5vw 20px}
-#sprev{position:relative;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%)}
+#sprev{position:relative;height:100%;overflow:hidden;padding-bottom:74px;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%)}
 .pv-pane{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;opacity:0;transform:translateY(50px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .pv-pane.on{opacity:1;transform:none;pointer-events:auto}.pv-pane.past{transform:translateY(-50px)}
 .pv-pane .card{aspect-ratio:auto;height:100%;min-height:0}.pv-pane .card:first-child{grid-row:span 2}
@@ -133,7 +133,7 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 #gemgrid .gt.v::after{content:'\25B6';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.55);color:#fff;font:400 12px/40px 'DM Sans',sans-serif;text-align:center;text-indent:2px;opacity:.72;transition:opacity .25s ease,transform .25s ease;pointer-events:none;z-index:3}
 #gemgrid .gt.v:hover::after{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
 #gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
-@media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}}
+@media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}#wa{bottom:84px;right:8px;width:56px;height:56px}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#fff;color:#111;padding:10px 18px;border-radius:30px;font:500 14px var(--f);opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
