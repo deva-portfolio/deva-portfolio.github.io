@@ -83,11 +83,26 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .svc-item{position:absolute;inset:0;opacity:0;transform:translateY(50px);transition:opacity .28s ease,transform .28s ease;pointer-events:none}
 .svc-item.on{opacity:1;transform:none;pointer-events:auto;transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .svc-item.past{transform:translateY(-50px)}
-.svc-item .n{font-size:clamp(70px,12vw,170px);font-weight:700;color:transparent;-webkit-text-stroke:1px var(--acc);line-height:1}
+.svc-item .n{font-size:clamp(70px,12vw,170px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);line-height:1}
 .svc-item h3{font-size:clamp(34px,5.5vw,76px);font-weight:700;letter-spacing:-.02em;margin:6px 0 14px;line-height:1.02}
 .svc-item p{color:var(--mut);font-size:19px;line-height:1.6;max-width:520px}
 .svc-item ul{list-style:none;display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .svc-item li{border:1px solid var(--line);padding:7px 16px;border-radius:30px;font-size:13px;letter-spacing:.08em;background:rgba(10,10,11,.6)}
+.svc-item h3{position:relative}
+.svc-item h3 .fx-layer{position:absolute;left:0;top:0;right:0;bottom:0;display:block;pointer-events:none;z-index:2;
+ background-image:radial-gradient(circle var(--fxr,240px) at var(--mx,50%) var(--my,50%),
+  rgba(255,255,255,.97) 0%,
+  rgba(255,236,236,.94) 12%,
+  rgba(255,132,142,.90) 28%,
+  rgba(236,50,66,.88) 46%,
+  rgba(225,29,46,.58) 66%,
+  rgba(225,29,46,.18) 85%,
+  rgba(225,29,46,0) 100%);
+ -webkit-background-clip:text;background-clip:text;
+ filter:blur(.8px);
+ opacity:0;transition:opacity .4s ease;will-change:opacity}
+.svc-item h3 .fx-layer,.svc-item h3 .fx-layer *{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.svc-item h3.fx-on .fx-layer{opacity:1}
 #sprog{display:flex;gap:10px;align-items:center;margin-top:10px}
 #sprog i{width:34px;height:3px;border-radius:2px;background:var(--line);cursor:pointer;transition:.4s}
 #sprog i.on{background:var(--acc);width:60px}
@@ -191,7 +206,7 @@ body.mosaic-on #gemgrid{top:92px}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#fff;color:#111;padding:10px 18px;border-radius:30px;font:500 14px var(--f);opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:760px){.svc-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}#sprev{height:100%}.pv-pane{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr}.pv-pane .card:first-child{grid-row:auto}.pv-pane.one{grid-template-columns:1fr}.svcwrap{height:36vh}.svc-item p{font-size:16px;line-height:1.45}.svc-item .n{font-size:46px}.svc-item h3{font-size:28px;margin:4px 0 9px;line-height:1.05}.svc-item ul{margin-top:12px;gap:8px}.svc-item li{font-size:12px;padding:6px 12px}#services{padding-top:62px;padding-bottom:4px}}
+@media(max-width:760px){.svc-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}#sprev{height:100%}.pv-pane{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr}.pv-pane .card:first-child{grid-row:auto}.pv-pane.one{grid-template-columns:1fr}.svcwrap{height:36vh}.svc-item p{font-size:16px;line-height:1.45}.svc-item .n{font-size:46px}.svc-item h3{font-size:28px;margin:4px 0 9px;line-height:1.05}.svc-item ul{margin-top:12px;gap:8px}.svc-item li{font-size:12px;padding:6px 12px}#services{padding-top:90px;padding-bottom:4px}#services .tag{margin-bottom:0}}
 @media(max-width:760px){header{padding:16px 4vw}nav{gap:12px}nav a{font-size:9.5px;letter-spacing:.06em}header img{height:26px}#dots{display:none}.panel{padding:90px 6vw 60px}h1{font-size:15vw}}
 </style>
 </head>
@@ -677,6 +692,34 @@ function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelect
  const ph=((+d.dataset.ph||0)%cards.length+cards.length)%cards.length;
  const v=cards[ph]&&cards[ph].querySelector('video');
  if(v){if(v._fe)v.removeEventListener('ended',v._fe);v._fe=()=>go();v.addEventListener('ended',v._fe,{once:true})}}
+(function fxInit(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const els=[...document.querySelectorAll('.svc-item h3')];
+ els.forEach(el=>{const l=document.createElement('span');l.className='fx-layer';l.setAttribute('aria-hidden','true');l.innerHTML=el.innerHTML;el.appendChild(l)});
+ const radius=el=>Math.round(Math.max(120,Math.min(260,el.getBoundingClientRect().width*0.36)))+'px';
+ addEventListener('pointermove',e=>{
+  for(const el of els){
+   const r=el.getBoundingClientRect();
+   if(!r.width||r.bottom<0||r.top>innerHeight)continue;
+   if(e.clientX<r.left-90||e.clientX>r.right+90||e.clientY<r.top-90||e.clientY>r.bottom+90)continue;
+   el.style.setProperty('--mx',Math.round(e.clientX-r.left)+'px');
+   el.style.setProperty('--my',Math.round(e.clientY-r.top)+'px');
+   el.style.setProperty('--fxr',radius(el));
+   el.classList.add('fx-on');
+  }
+ },{passive:true});
+ if(matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+ const loop=t=>{
+  const act=document.querySelector('.svc-item.on h3');
+  const el=(act&&els.includes(act))?act:els.find(e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight});
+  if(el){const r=el.getBoundingClientRect();const k=t/1000;
+   el.style.setProperty('--mx',Math.round(r.width*(0.5+0.3*Math.sin(k*0.45)))+'px');
+   el.style.setProperty('--my',Math.round(r.height*(0.5+0.28*Math.sin(k*0.8+1)))+'px');
+   el.style.setProperty('--fxr',radius(el));
+   el.classList.add('fx-on');}
+  requestAnimationFrame(loop)};
+ requestAnimationFrame(loop);
+})();
 function fitSvc(){const w=$('#svc');const its=[...w.querySelectorAll('.svc-item')];if(!its.length)return;
  let h=0;its.forEach(el=>{const k=[...el.children];if(k.length)h=Math.max(h,Math.max(...k.map(c=>c.offsetTop+c.offsetHeight)))});
  w.style.height=Math.round(h)+'px'}
