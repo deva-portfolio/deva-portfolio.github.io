@@ -426,26 +426,27 @@ function mosaicLayout(grid){if(!grid)return;
  const tiles=[...grid.children].filter(t=>t.classList.contains('gt'));
  if(!tiles.length)return;
  tiles.forEach(t=>{t.style.display='';const m=t.querySelector('video,img');let r=+t.dataset.r||0;
-  if(!r&&m){if(m.tagName==='VIDEO')r=m.videoWidth?m.videoWidth/m.videoHeight:0;
-   else r=m.naturalWidth?m.naturalWidth/m.naturalHeight:0}
+  if(!r&&m){if(m.tagName==='VIDEO')r=m.videoWidth?m.videoWidth/m.videoHeight:0;else r=m.naturalWidth?m.naturalWidth/m.naturalHeight:0}
   if(!r)r=baseR;t.dataset.r=String(r)});
- const ncol=Math.max(1,Math.min(mob?2:3,tiles.length));
  const sum=c=>c.reduce((a,x)=>a+1/(+x.dataset.r),0);
  const wf=c=>H/sum(c);
- let cols=Array.from({length:ncol},()=>[]);
- tiles.forEach(t=>{let bi=0,bv=1e9;cols.forEach((c,i)=>{const v=sum(c)+1/(+t.dataset.r);if(v<bv){bv=v;bi=i}});cols[bi].push(t)});
- const total=()=>cols.reduce((a,c)=>a+wf(c),0)+(cols.filter(c=>c.length).length-1)*gap;
- let guard=0;
- while(total()>W&&guard++<14){
-  let bi=-1,bw=-1;cols.forEach((c,i)=>{if(c.length>1){const w=wf(c);if(w>bw){bw=w;bi=i}}});
-  if(bi<0)break;
-  const t=cols[bi].pop();t.style.display='none'}
- cols=cols.filter(c=>c.length);
- const sc=W/total();
+ const build=nc=>{const cols=Array.from({length:nc},()=>[]);
+  tiles.forEach(t=>{let bi=0,bv=1e9;cols.forEach((c,i)=>{const v=sum(c)+1/(+t.dataset.r);if(v<bv){bv=v;bi=i}});cols[bi].push(t)});
+  return cols.filter(c=>c.length)};
+ const total=cols=>cols.reduce((a,c)=>a+wf(c),0)+(cols.length-1)*gap;
+ let best=null;
+ for(let nc=2;nc<=(mob?2:4);nc++){
+  if(nc>tiles.length)break;
+  const cols=build(nc),sc=W/total(cols),score=Math.abs(Math.log(sc));
+  if(!best||score<best.score)best={cols,sc,score}}
+ let cols=best.cols,sc=best.sc,guard=0;
+ while(sc>1.6&&tiles.length>cols.length&&guard++<6){
+  const t=tiles.pop();t.style.display='none';
+  const c2=build(cols.length);cols=c2;sc=W/total(c2)}
  cols.forEach(c=>{
   const col=document.createElement('div');col.className='gcol';
   const cw=Math.max(40,Math.round(wf(c)*sc));
-  col.style.flexBasis=cw+'px';col.style.width=cw+'px';
+  col.style.flex='0 0 '+cw+'px';col.style.width=cw+'px';
   const hs=c.map(t=>Math.round(cw/(+t.dataset.r)));
   const used=hs.reduce((a,b)=>a+b,0);
   const g=c.length>1?Math.max(2,Math.min(gap*2.2,(H-used)/(c.length-1))):0;
