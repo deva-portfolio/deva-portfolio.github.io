@@ -421,7 +421,7 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="n">0$
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,3).join(',')}">${it.slice(0,3).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,3).join(',')}" data-all="${it.slice(0,8).join(',')}">${it.slice(0,3).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
@@ -574,8 +574,9 @@ function mosaicLayout(grid){if(!grid)return;
 function mosaicProbe(grid){if(!grid)return;
  [...grid.children].forEach(t=>{if(t.dataset.ar)return;
   const im=t.querySelector('img'),v=t.querySelector('video');
+  if(v&&v.videoWidth&&v.videoHeight){t.dataset.ar=(v.videoWidth/v.videoHeight).toFixed(3);return}
   const url=im?(im.getAttribute('src')||''):(v?(v.getAttribute('poster')||''):'');
-  if(!url){t.dataset.ar='1';return}
+  if(!url){if(v){if(v.videoWidth&&v.videoHeight)t.dataset.ar=(v.videoWidth/v.videoHeight).toFixed(3);return}t.dataset.ar='1';return}
   const p=new Image();
   const set=()=>{if(p.naturalWidth&&p.naturalHeight){t.dataset.ar=(p.naturalWidth/p.naturalHeight).toFixed(3);mosaicLayout(grid)}};
   p.onload=set;p.onerror=()=>{t.dataset.ar='1'};p.src=url;
@@ -603,7 +604,7 @@ function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
 let suppressWarm=false;
 function warmGrid(i,force){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;if(suppressWarm&&!force)return;
  if(gg.dataset.s===String(i)&&gg.firstChild&&!force){return}
- const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
+ const ids=((d.dataset.all||d.dataset.items)||'').split(',').filter(x=>x!=='');
  gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
  gg.dataset.s=String(i);gg.style.display='flex';gg.classList.add('warm');
  gg.querySelectorAll('.gt').forEach(t=>{
@@ -611,7 +612,7 @@ function warmGrid(i,force){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
   t.addEventListener('click',()=>gemSolo(t));});
  gg.addEventListener('pointerdown',e=>{if(!e.target.closest('.gt'))gemMuteAll()});
  mosaicLayout(gg.firstChild);
- gg.querySelectorAll('video').forEach(v=>{v.muted=true;if(!v._mr){v._mr=1;v.addEventListener('loadedmetadata',()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})}});
+ gg.querySelectorAll('video').forEach(v=>{v.muted=true;if(!v._mr){v._mr=1;v.addEventListener('loadedmetadata',()=>{if(v.videoWidth&&v.videoHeight){const t=v.closest('.gt');if(t){const ar=(v.videoWidth/v.videoHeight).toFixed(3);if(t.dataset.ar!==ar)t.dataset.ar=ar}}const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})}});
  gemPlayVisible();
  setTimeout(()=>{const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2);gemPlayVisible()},700)}
 let gridJustClosed=false;
