@@ -337,7 +337,9 @@ const SERVICES=[
 const LABEL={all:"All",reels:"Reels",promo:"Promo",film:"Films",interview:"Interviews",editing:"Editing",photo:"Photography"};
 /* ================================================= */
 const NAMES=["Home","Services","About","Contact"],P=[...document.querySelectorAll('.panel')];
-let cur=0,lock=false;
+let cur=0,lock=false,lockT=0;
+function holdLock(ms){lock=true;clearTimeout(lockT);lockT=setTimeout(()=>{lock=false},ms||500)}
+function extendLock(ms){if(!lock)return;clearTimeout(lockT);lockT=setTimeout(()=>{lock=false},ms||420)}
 const $=s=>document.querySelector(s);
 $('#nav').innerHTML=NAMES.map((n,i)=>`<a onclick="go(${i})">${n}</a>`).join('');
 $('#dots').innerHTML=NAMES.map((n,i)=>`<i title="${n}" onclick="go(${i})"></i>`).join('');
@@ -592,32 +594,33 @@ function go(i){if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemM
 function step(d){if(lock)return;
  if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;
     const ni=gemIdx+d;
-    if(ni<0){takeOff();gridJustClosed=true;lock=true;setTimeout(()=>lock=false,600);return}
+    if(ni<0){takeOff();gridJustClosed=true;lock=true;holdLock(600);return}
     // advance to the next section's deck; the grid must not paint during the fade
     gg.style.transition='none';gg.classList.add('warm');
     takeOff();
-    if(ni>=SERVICES.length){lock=true;setTimeout(()=>lock=false,420);return}
+    if(ni>=SERVICES.length){lock=true;holdLock(420);return}
     suppressWarm=true;gemIdx=ni;lock=true;
     setS(ni);
     setTimeout(()=>{suppressWarm=false;gg.style.transition='';if(cur===1&&!gemOn)warmGrid(si)},700);
-    setTimeout(()=>lock=false,750);return}
-   gemShow(false);if(d>0){lock=true;setS(4);setTimeout(()=>lock=false,700)}return}
+    holdLock(750);return}
+   gemShow(false);if(d>0){lock=true;setS(4);holdLock(700)}return}
   const dk=deckEl(si);
   if(dk&&d>0){
    if(gridJustClosed){gridJustClosed=false;
-    if(si>=SERVICES.length-1){lock=true;go(P.length-1);setTimeout(()=>lock=false,900);return}
-    lock=true;setS(si+1);setTimeout(()=>lock=false,700);return}
-   lock=true;takeShow(si);setTimeout(()=>lock=false,700);return}
-  if(d>0&&si===3){lock=true;gemShow(true);setTimeout(()=>lock=false,700);return}
-  const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);setTimeout(()=>lock=false,700);return}}
+    if(si>=SERVICES.length-1){lock=true;go(P.length-1);holdLock(900);return}
+    lock=true;setS(si+1);holdLock(700);return}
+   lock=true;takeShow(si);holdLock(700);return}
+  if(d>0&&si===3){lock=true;gemShow(true);holdLock(700);return}
+  const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);holdLock(700);return}}
  if(gemOn)gemShow(false);lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
- setTimeout(()=>lock=false,1000)}
+ holdLock(1000)}
 function galCanScroll(g,d){if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 function canScroll(el,d){const g=el.closest('#grid')||el.closest('.gal.open');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 addEventListener('pointerdown',()=>{gridJustClosed=false},{passive:true});
-addEventListener('wheel',e=>{if($('#modal').classList.contains('on')||canScroll(e.target,e.deltaY))return;if(Math.abs(e.deltaY)>20)step(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if($('#modal').classList.contains('on')||canScroll(e.target,e.deltaY))return;if(Math.abs(e.deltaY)>20){if(lock){extendLock(460);return}step(e.deltaY>0?1:-1)}},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeM();if(['ArrowDown','ArrowRight','PageDown'].includes(e.key))step(1);if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key))step(-1)});
 let ty=0;addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});
+addEventListener('touchmove',e=>{if(lock)extendLock(420)},{passive:true});
 addEventListener('touchend',e=>{const d=ty-e.changedTouches[0].clientY;if(Math.abs(d)>60&&!canScroll(e.target,d))step(d>0?1:-1)});
 const h=NAMES.map(n=>n.toLowerCase()).indexOf(location.hash.slice(1));go(h>0?h:0);P[cur].classList.add('on');
 
