@@ -394,7 +394,7 @@ function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(
  d.dataset.step='18';
  d.dataset.radius=String(Math.round(ch*0.55));
  d.style.setProperty('--dcw',cw+'px');d.style.setProperty('--dch',ch+'px');
- d.style.setProperty('--dcy',Math.round(ch*0.70-boxH/2)+'px');
+ d.style.setProperty('--dcy',Math.round(Math.min(ch*0.70-boxH/2,boxH/2-ch/2-6))+'px');
 }
 function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
  const cards=[...d.querySelectorAll('.dc')];const n=cards.length;if(!n)return;
@@ -419,7 +419,7 @@ function mosaicLayout(grid){if(!grid)return;
  const mob=innerWidth<=760,cols=mob?2:4,rows=mob?5:3,gap=mob?8:10;
  const pat=mob?[[2,2],[2,1],[1,1],[1,1],[1,1],[1,1]]:[[2,2],[2,1],[1,2],[1,1],[1,1],[1,1],[1,1]];
  grid.style.setProperty('--cols',String(cols));grid.style.setProperty('--rows',String(rows));grid.style.gap=gap+'px';
- [...grid.children].forEach((t,i)=>{const q=pat[i];
+ [...grid.children].forEach((t,k)=>{const q=pat[k];
   if(!q){t.style.display='none';return}
   t.style.display='';t.style.gridRow='span '+Math.min(q[0],rows);t.style.gridColumn='span '+Math.min(q[1],cols)})}
 function mosaicProbe(grid){if(!grid)return;
