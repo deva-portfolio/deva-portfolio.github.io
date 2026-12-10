@@ -418,7 +418,7 @@ function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelec
 function mosaicLayout(grid){if(!grid)return;
  const mob=innerWidth<=760,cols=mob?2:4,rows=mob?5:3,gap=mob?8:10;
  const M={3:[[2,2],[2,2],[1,2]],4:[[2,2],[2,2],[1,1],[1,1]],5:[[2,2],[1,2],[1,2],[1,1],[1,1]],6:[[2,2],[1,2],[1,1],[1,1],[1,1],[1,1]]};
- const D={3:[[2,2],[2,2],[2,1]],4:[[2,2],[2,2],[2,1],[2,1]],5:[[2,2],[2,1],[2,1],[2,1],[2,1]],6:[[2,2],[2,1],[1,2],[1,2],[1,1],[1,1]],7:[[2,2],[2,1],[2,1],[1,1],[1,1],[1,1],[1,1]]};
+ const D={3:[[2,2],[2,2],[2,1]],4:[[2,2],[2,2],[2,1],[2,1]],5:[[2,2],[1,2],[1,2],[1,2],[1,2]],6:[[2,2],[2,1],[1,2],[1,2],[1,1],[1,1]],7:[[2,2],[2,1],[2,1],[1,1],[1,1],[1,1],[1,1]]};
  const set=mob?M:D,tiles=[...grid.children],pat=set[Math.min(tiles.length,7)]||set[6];
  grid.style.setProperty('--cols',String(cols));grid.style.setProperty('--rows',String(rows));grid.style.gap=gap+'px';
  tiles.forEach((t,k)=>{const q=pat[k];
