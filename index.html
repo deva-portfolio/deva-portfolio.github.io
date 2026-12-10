@@ -452,7 +452,7 @@ function mosaicLayout(grid){if(!grid)return;
    const minW=(W-(Math.max.apply(null,cnt)-1)*g)/Math.max.apply(null,cnt);
    let sc=Math.abs(Math.log(k))*4+(T<H?((H-T)/H)*4:0);
    if(minW<(mob?W/6:W/9))sc+=1.2;
-   if(mx/mn<1.6)sc+=0.6;
+   if(mx/mn<1.35)return;
    if(n<5)sc+=0.45;
    if(cnt.length>4)sc+=0.1*(cnt.length-4);
    if(!best||sc<best.sc)best={cnt:cnt.slice(),hs:hs,T:T,k:k,sc:sc};
