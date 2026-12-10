@@ -385,7 +385,7 @@ function deckRatio(d){const c=d.querySelector('.dc.front')||d.querySelector('.dc
  return +(d.dataset.ar||0.5625)}
 function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(!st)return;
  const W=st.clientWidth||300,boxH=st.clientHeight||400,ratio=deckRatio(d),mob=innerWidth<=760;
- let ch=Math.round(boxH*(mob?0.70:0.85));
+ let ch=Math.round(boxH*(mob?0.86:0.88));
  let cw=Math.round(ch*ratio);
  const wide=Math.round(W*(ratio<1?0.90:0.92));
  if(cw>wide){cw=wide;ch=Math.round(cw/ratio)}
@@ -393,7 +393,8 @@ function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(
  d.dataset.step='18';
  d.dataset.radius=String(Math.round(ch*0.55));
  d.style.setProperty('--dcw',cw+'px');d.style.setProperty('--dch',ch+'px');
- d.style.setProperty('--dcy',Math.round(ch*0.72-boxH/2)+'px')}
+ d.style.setProperty('--dcy',Math.round(ch*0.70-boxH/2)+'px');
+ if(n<=1)st.style.height=Math.round(ch*1.28)+'px'}
 function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
  const cards=[...d.querySelectorAll('.dc')];const n=cards.length;if(!n)return;
  const ph=((+d.dataset.ph||0)%n+n)%n,step=+(d.dataset.step||18),R=+(d.dataset.radius||300);
@@ -418,7 +419,7 @@ function mosaicLayout(grid){if(!grid)return;
  grid.style.setProperty('--cols',String(cols));grid.style.gap=gap+'px';
  const W=grid.clientWidth||300,colW=(W-gap*(cols-1))/cols;
  [...grid.children].forEach(t=>{const ar=+t.dataset.ar||1;
-  const span=ar>1.4?Math.min(cols,2):1;
+  const span=ar>(mob?1.7:1.45)?Math.min(cols,2):1;
   const w=colW*span+gap*(span-1),h=Math.round(w/ar);
   t.style.gridColumn='span '+span;
   t.style.gridRowEnd='span '+Math.ceil((h+gap)/(unit+gap))})}
