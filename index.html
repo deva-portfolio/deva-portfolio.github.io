@@ -119,11 +119,11 @@ body.gem-on #wa{opacity:0;transform:translateY(14px) scale(.8);pointer-events:no
 .deck .dc.front{-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 80%,rgba(255,255,255,.12))}
 .deck .dc.out{transform:translate(-50%,-50%) translateY(calc(var(--dcy,0px) - (var(--dch,40vh) + 24px)))!important;-webkit-box-reflect:below 8px linear-gradient(to bottom,transparent 80%,rgba(255,255,255,.12))}
 #gemgrid{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px;scrollbar-width:thin}
-#gemgrid .gcols{column-count:4;column-gap:10px}
-#gemgrid .gt{break-inside:avoid;margin:0 0 10px;position:relative;cursor:pointer}
-#gemgrid .gt video,#gemgrid .gt img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
+#gemgrid .gcols{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-auto-rows:6px;gap:10px;align-items:start}
+#gemgrid .gt{position:relative;cursor:pointer;overflow:hidden;border-radius:10px;background:#16161a}
+#gemgrid .gt video,#gemgrid .gt img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px;border:1px solid rgba(255,255,255,.08)}
 #gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
-@media(max-width:760px){#gemgrid{padding:10px}#gemgrid .gcols{column-count:2;column-gap:8px}#sprev{height:44vh}}
+@media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);z-index:60;background:#fff;color:#111;padding:10px 18px;border-radius:30px;font:500 14px var(--f);opacity:0;transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
@@ -417,6 +417,25 @@ function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
 function turnDeck(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelectorAll('.dc')];if(cards.length<2)return;
  d.dataset.ph=((+d.dataset.ph||0)+1)%cards.length;
  layoutDeck(i)}
+function mosaicLayout(grid){if(!grid)return;
+ const mob=innerWidth<=760,cols=mob?2:4,gap=mob?8:10,unit=6;
+ grid.style.setProperty('--cols',String(cols));grid.style.gap=gap+'px';
+ const W=grid.clientWidth||300,colW=(W-gap*(cols-1))/cols;
+ [...grid.children].forEach(t=>{const ar=+t.dataset.ar||1;
+  const span=ar>1.4?Math.min(cols,2):1;
+  const w=colW*span+gap*(span-1),h=Math.round(w/ar);
+  t.style.gridColumn='span '+span;
+  t.style.gridRowEnd='span '+Math.ceil((h+gap)/(unit+gap))})}
+function mosaicProbe(grid){if(!grid)return;
+ [...grid.children].forEach(t=>{if(t.dataset.ar)return;
+  const im=t.querySelector('img'),v=t.querySelector('video');
+  const url=im?(im.getAttribute('src')||''):(v?(v.getAttribute('poster')||''):'');
+  if(!url){t.dataset.ar='1';return}
+  const p=new Image();
+  const set=()=>{if(p.naturalWidth&&p.naturalHeight){t.dataset.ar=(p.naturalWidth/p.naturalHeight).toFixed(3);mosaicLayout(grid)}};
+  p.onload=set;p.onerror=()=>{t.dataset.ar='1'};p.src=url;
+  if(p.complete)set()});
+ mosaicLayout(grid)}
 let gemIO=null;
 function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const vids=[...gg.querySelectorAll('video')];
@@ -434,7 +453,7 @@ function takeShow(i){const d=deckEl(i);if(!d)return;
  const ids=(d.dataset.items||'').split(',').filter(x=>x!=='');
  const gg=$('#gemgrid');
  gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline autoplay preload="auto"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy">`}<b>${p.title}</b></div>`}).join('')+'</div>';
- gg.scrollTop=0;gg.style.display='block';
+ gg.scrollTop=0;gg.style.display='block';mosaicProbe(gg.firstChild);
  gg.querySelectorAll('video').forEach(v=>{v.muted=true});gemPlayVisible();
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
 function takeOff(){const gg=$('#gemgrid');if(gemIO){gemIO.disconnect();gemIO=null}gg.querySelectorAll('video').forEach(v=>{v.pause();delete v.dataset.on});gg.innerHTML='';gg.style.display='none';gg.scrollTop=0;
