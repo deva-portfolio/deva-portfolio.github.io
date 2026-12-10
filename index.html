@@ -607,10 +607,11 @@ function step(d){if(lock)return;
  if(cur===1){if(gemOn){if(gemMode==='grid'){const gg=$('#gemgrid');if(galCanScroll(gg,d))return;
     const ni=gemIdx+d;
     if(ni<0){takeOff();gridJustClosed=true;lock=true;holdLock(600);return}
+    // last grid: hold here. no wrap, no drop to the deck
+    if(ni>=SERVICES.length){lock=true;holdLock(420);return}
     // advance to the next section's deck; the grid must not paint during the fade
     gg.style.transition='none';gg.classList.add('warm');
     takeOff();
-    if(ni>=SERVICES.length){lock=true;holdLock(420);return}
     suppressWarm=true;gemIdx=ni;lock=true;
     setS(ni);
     setTimeout(()=>{suppressWarm=false;gg.style.transition='';if(cur===1&&!gemOn)warmGrid(si)},700);
