@@ -237,7 +237,7 @@ addEventListener('touchstart',()=>{if(gemOn&&gv.muted)gemUnmute()},{passive:true
 function setS(i){if(gemOn)gemShow(false);si=i;document.querySelectorAll('.svc-item,.pv-pane').forEach((el,j)=>{const k=j%SERVICES.length;el.classList.toggle('on',k===i);el.classList.toggle('past',k<i)});document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));sync()}
 setS(0);bind();
 function openM(i){const p=PROJECTS[i],m=p.media;let h='';
- if(isV(p)){h=`<video src="${vsrc(p)}" poster="${psrc(p)}" controls autoplay playsinline loop></video>`;if(m.drive)setTimeout(()=>{const v=$('#box video');if(v&&v.networkState===3)v.outerHTML=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`},2500)}
+ if(isV(p)){h=`<video src="${vsrc(p)}" poster="${psrc(p)}" controls autoplay playsinline loop controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false"></video>`;if(m.drive)setTimeout(()=>{const v=$('#box video');if(v&&v.networkState===3)v.outerHTML=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`},2500)}
  else if(m.drive)h=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.youtube)h=`<iframe src="https://www.youtube.com/embed/${m.youtube}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.video)h=`<video src="${m.video}" controls autoplay playsinline></video>`;
