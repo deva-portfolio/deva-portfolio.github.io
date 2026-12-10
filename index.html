@@ -394,7 +394,7 @@ function sizeDeck(i){const d=deckEl(i);if(!d)return;const st=d.parentElement;if(
  d.dataset.radius=String(Math.round(ch*0.55));
  d.style.setProperty('--dcw',cw+'px');d.style.setProperty('--dch',ch+'px');
  d.style.setProperty('--dcy',Math.round(ch*0.70-boxH/2)+'px');
- if(n<=1)st.style.height=Math.round(ch*1.28)+'px'}
+}
 function layoutDeck(i){const d=deckEl(i);if(!d)return;sizeDeck(i);
  const cards=[...d.querySelectorAll('.dc')];const n=cards.length;if(!n)return;
  const ph=((+d.dataset.ph||0)%n+n)%n,step=+(d.dataset.step||18),R=+(d.dataset.radius||300);
