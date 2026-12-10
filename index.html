@@ -596,7 +596,7 @@ function step(d){if(lock)return;
     // advance to the next section's deck; the grid must not paint during the fade
     gg.style.transition='none';gg.classList.add('warm');
     takeOff();
-    if(ni>=SERVICES.length){lock=true;go(P.length-1);setTimeout(()=>{gg.style.transition=''},700);setTimeout(()=>lock=false,900);return}
+    if(ni>=SERVICES.length){lock=true;setTimeout(()=>lock=false,420);return}
     suppressWarm=true;gemIdx=ni;lock=true;
     setS(ni);
     setTimeout(()=>{suppressWarm=false;gg.style.transition='';if(cur===1&&!gemOn)warmGrid(si)},700);
