@@ -717,7 +717,7 @@ function placeSndBtn(t){const b=gemBtn(t),g=$('#gemgrid');if(!b||!g)return;
 function paintAllSnd(){gemTiles().forEach(paintSnd)}
 function gemMuteAll(){gemTiles().forEach(t=>{const v=t.querySelector('video');if(v)muteAudio(v)});gemSnd=null;paintAllSnd()}
 function gemSolo(t){if(modalOpen)return;const v=t&&t.querySelector('video');if(!v)return;
- if(!v.getAttribute('src')&&v.dataset.src){v.src=v.dataset.src;v.dataset.on='1';v.load()}
+ gemLoadTile(v,true)
  gemTiles().forEach(o=>{const ov=o.querySelector('video');if(ov&&ov!==v)muteAudio(ov)});
  gemSnd=t;startAudio(v);paintAllSnd()}
 function gemOff(t){const v=t&&t.querySelector('video');if(v)muteAudio(v);if(gemSnd===t)gemSnd=null;paintAllSnd()}
@@ -732,21 +732,38 @@ function silenceAll(){let any=false;
  gemSnd=null;if(any){try{paintAllSnd()}catch(e){}}}
 function gemUnlock(){}
 let gemIO=null;
+function gemBudget(){return matchMedia('(max-width:760px)').matches?3:8}
+function gemTileVids(){const gg=$('#gemgrid');return gg?[...gg.querySelectorAll('video')]:[]}
+function gemActive(){return gemTileVids().filter(v=>v.dataset.on==='1').length}
+function gemLoadTile(v,force){if(!v||!v.dataset.src)return false;
+ const t=v.closest('.gt'),isSnd=!!(t&&gemSnd===t);
+ if(!force&&!isSnd&&v.dataset.on!=='1'&&gemActive()>=gemBudget())return false;
+ if(!v.getAttribute('src')){v.src=v.dataset.src;try{v.load()}catch(e){}}
+ v.dataset.on='1';v.muted=true;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{delete v.dataset.on});
+ return true}
+let gemVis=new Set();
+function gemSweep(){if(!gemVis.size)return;const arr=[...gemVis].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+ for(const v of arr){if(gemActive()>=gemBudget())break;if(v.dataset.on!=='1')gemLoadTile(v)}}
+function gemReleaseTile(v){if(!v)return;const t=v.closest('.gt');if(t&&gemSnd===t)return;
+ if(!v.paused){try{v.pause()}catch(e){}}
+ if(v.getAttribute('src')){try{v.removeAttribute('src');v.load()}catch(e){}}
+ delete v.dataset.on}
 function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const vids=[...gg.querySelectorAll('video')];
  const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
- const cap=phone?6:16;
- const playing=()=>vids.filter(v=>!v.paused).length;
- const start=v=>{if(v.dataset.on==='1'){if(v.paused)v.play().catch(()=>{});return}if(!v.getAttribute('src')){if(!v.dataset.src)return;v.src=v.dataset.src;v.load()}v.dataset.on='1';v.muted=true;v.play().catch(()=>{delete v.dataset.on})};
+ const cap=phone?3:8;
+ const start=v=>{gemLoadTile(v)};
  if(!gemIO&&'IntersectionObserver'in window){
-  gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
-   if(e.isIntersecting){if(playing()<cap)start(v)}
-   else if(!v.muted){const tv=v.closest('.gt');if(tv&&gemSnd===tv)gemSnd=null;stopAudio(v);try{paintAllSnd()}catch(err2){}}})},{root:gg,rootMargin:'160px'})}
+  gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;const tv=v.closest('.gt');const isSnd=(tv&&gemSnd===tv);
+   if(e.isIntersecting){gemVis.add(v);gemSweep()}
+   else{gemVis.delete(v);gemReleaseTile(v);gemSweep();
+    if(!v.muted){if(isSnd)gemSnd=null;stopAudio(v);try{paintAllSnd()}catch(err2){}}}})},{root:gg,rootMargin:'0px'})}
  vids.forEach(v=>gemIO?gemIO.observe(v):start(v))}
 let suppressWarm=false;
 function warmGrid(i,force){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;if(suppressWarm&&!force)return;
  if(gg.dataset.s===String(i)&&gg.firstChild&&!force){return}
  const ids=((d.dataset.all||d.dataset.items)||'').split(',').filter(x=>x!=='');
+ gemVis=new Set();
  gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" data-k="${k}">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p,isPhone())}" muted loop playsinline preload="none"></video><button class="gtsnd" type="button" aria-pressed="false" aria-label="Turn sound on">${SND_ICON}</button>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
  gg.dataset.s=String(i);gg.style.display='flex';gg.classList.add('warm');
  gg.querySelectorAll('.gt').forEach(t=>{
