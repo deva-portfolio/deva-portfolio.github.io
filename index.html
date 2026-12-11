@@ -636,6 +636,9 @@ function rampGain(v,to,ms){const g=gainFor(v);if(!g)return false;
  return true}
 function startAudio(v){if(!v)return;clearTimeout(v._stopT);v.muted=false;rampGain(v,1,400);
  if(v.paused){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;gemSnd=null;paintAllSnd()})}}
+function muteAudio(v){if(!v||v.muted)return;
+ if(!rampGain(v,0,200)){v.muted=true;return}
+ clearTimeout(v._stopT);v._stopT=setTimeout(()=>{v.muted=true},220)}
 function stopAudio(v){if(!v)return;if(v.muted&&v.paused)return;
  if(!rampGain(v,0,200)){v.muted=true;try{v.pause()}catch(e){}return}
  clearTimeout(v._stopT);v._stopT=setTimeout(()=>{v.muted=true;try{v.pause()}catch(e){}},220)}
@@ -655,12 +658,12 @@ function placeSndBtn(t){const b=gemBtn(t),g=$('#gemgrid');if(!b||!g)return;
  if(r.width>46&&right>r.width-38)right=Math.max(0,Math.round(r.width-38));
  b.style.top=Math.max(0,top)+'px';b.style.right=Math.max(0,right)+'px'}
 function paintAllSnd(){gemTiles().forEach(paintSnd)}
-function gemMuteAll(){gemTiles().forEach(t=>{const v=t.querySelector('video');if(v)stopAudio(v)});gemSnd=null;paintAllSnd()}
+function gemMuteAll(){gemTiles().forEach(t=>{const v=t.querySelector('video');if(v)muteAudio(v)});gemSnd=null;paintAllSnd()}
 function gemSolo(t){if(modalOpen)return;const v=t&&t.querySelector('video');if(!v)return;
  if(!v.getAttribute('src')&&v.dataset.src){v.src=v.dataset.src;v.dataset.on='1';v.load()}
- gemTiles().forEach(o=>{const ov=o.querySelector('video');if(ov&&ov!==v)stopAudio(ov)});
+ gemTiles().forEach(o=>{const ov=o.querySelector('video');if(ov&&ov!==v)muteAudio(ov)});
  gemSnd=t;startAudio(v);paintAllSnd()}
-function gemOff(t){const v=t&&t.querySelector('video');if(v)stopAudio(v);if(gemSnd===t)gemSnd=null;paintAllSnd()}
+function gemOff(t){const v=t&&t.querySelector('video');if(v)muteAudio(v);if(gemSnd===t)gemSnd=null;paintAllSnd()}
 function gemToggle(t){const v=t&&t.querySelector('video');if(!v)return;if(gemSnd===t)gemOff(t);else gemSolo(t)}
 function gemTileClick(t){const v=t&&t.querySelector('video');
  if(v&&gemSnd!==t){gemSolo(t);return}
