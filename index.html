@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <title>DEVA Photography — Videographer & Photographer</title>
 <link rel="icon" href="assets/logo.png">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DEVA Photography - Videographer and Photographer">
+<meta property="og:description" content="Short-form reels, promos, interviews, editing and photography.">
+<meta property="og:image" content="https://deva-portfolio.github.io/assets/deva.jpg">
+<meta property="og:url" content="https://deva-portfolio.github.io/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Deva — videographer, photographer and video editor. Short-form reels, promos, interviews, editing and photography.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +26,7 @@ nav{display:flex;gap:28px}
 nav a{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);cursor:pointer;transition:.3s;position:relative}
 nav a.on,nav a:hover{color:var(--fg)}
 nav a.on:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--acc)}
-#stage{position:fixed;inset:0;z-index:5;perspective:1200px}
+#stage{position:fixed;inset:0;z-index:5}
 .panel{position:absolute;inset:0;padding:110px 5vw 70px;opacity:0;pointer-events:none;transform:none;transition:opacity .26s ease;display:flex;flex-direction:column;justify-content:flex-start}
 .panel>:first-child{margin-top:auto}.panel>:last-child{margin-bottom:auto}
 #home .hero-txt{margin-top:auto;margin-bottom:0}
@@ -63,7 +70,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 #gem{position:fixed;inset:0;z-index:30;background:#0a0a0b;opacity:0;pointer-events:none;transition:opacity .55s ease}
 #gem.on{opacity:1;pointer-events:auto}
 #gem video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
-#gemsnd{position:absolute;right:28px;bottom:28px;z-index:31;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
+#gemsnd{position:absolute;right:28px;bottom:28px;z-index:31;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:500 11px/1 'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
 #gemsnd:hover{background:rgba(0,0,0,.7)}
 #modal{position:fixed;inset:0;z-index:50;background:#0a0a0b;display:none;align-items:center;justify-content:center;padding:5vw}
 #modal.on{display:flex}
@@ -140,10 +147,10 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 @media (prefers-reduced-motion:no-preference){.deck.enter{animation:deckEnter .6s linear both}}
 .deck.past{transform:translateY(-50px)}
 .deck .dc{position:absolute;top:calc(50% + var(--dcshift,0px));left:calc(50% + var(--dcleft,0px));margin:0;cursor:pointer;border-radius:0;overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .42s cubic-bezier(.16,.84,.24,1),opacity .3s ease,filter .3s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
-@keyframes dcOut{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}78%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.86)) scale(.955)}88%{opacity:.7;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.98)) scale(.94)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 1.12)) scale(.93)}}}
-@keyframes dcIn{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.26)) scale(.955)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
-@keyframes dcOutW{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}78%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.80)) scale(.975)}88%{opacity:.7;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.92)) scale(.96)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 1.04)) scale(.95)}}}
-@keyframes dcInW{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.22)) scale(.96)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
+@keyframes dcOut{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}78%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.86)) scale(.955)}88%{opacity:.7;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.98)) scale(.94)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 1.12)) scale(.93)}}
+@keyframes dcIn{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.26)) scale(.955)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
+@keyframes dcOutW{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}78%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.80)) scale(.975)}88%{opacity:.7;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.92)) scale(.96)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 1.04)) scale(.95)}}
+@keyframes dcInW{0%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.22)) scale(.96)}55%{opacity:1}100%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}}
 .deck[data-mode="wide"] .dc.out{animation-name:dcOutW}
 .deck[data-mode="wide"] .dc.in{animation:none}
 .deck .dc.out{animation:dcOut .75s linear both;z-index:0!important;pointer-events:none}
@@ -189,7 +196,7 @@ body.mosaic-on #gemgrid{top:92px}
 #loadbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .28s ease}
 #loadbar.done{opacity:0}
 
-.deck .dc b{position:absolute;left:12px;bottom:10px;font:500 12px/1 'DM Sans',sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 2px 10px #000}
+.deck .dc b{position:absolute;left:12px;bottom:10px;font:500 12px/1 'Space Grotesk',sans-serif;letter-spacing:.05em;color:#fff;text-shadow:0 2px 10px #000}
 .deck .dc video,.deck .dc img{transition:filter .3s ease}
 .deck .dc.front:hover video,.deck .dc.front:hover img{filter:brightness(1.07)}
 .deck .dc.front,.deck .dc.out{-webkit-box-reflect:below 10px linear-gradient(to bottom,transparent 62%,rgba(255,255,255,.16))}
@@ -204,7 +211,7 @@ body.mosaic-on #gemgrid{top:92px}
 
 .dc .dcp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;transition:opacity .2s}
 .dc.playing .dcp{opacity:0}
-#gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'DM Sans',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
+#gemgrid .gt b{position:absolute;left:10px;bottom:8px;font:500 11px/1 'Space Grotesk',sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 2px 8px #000}
 @media(max-width:760px){#gemgrid{padding:10px}#sprev{height:44vh}#wa{bottom:calc(10px + env(safe-area-inset-bottom,0px));right:16px;width:56px;height:56px}}
 .pv-cta{grid-column:1/-1;grid-row:1/-1;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(10,10,11,.6)}
 .pv-cta b{font-size:24px}.pv-cta span{color:var(--mut)}
@@ -214,6 +221,8 @@ body.mosaic-on #gemgrid{top:92px}
 @media(max-width:760px) and (max-height:760px){.about-wrap .portrait,.about-wrap img{height:20vh}.about-wrap .bio p{font-size:13px;line-height:1.38;margin:0 0 9px}#home{padding-bottom:64px}#home h1{font-size:12.4vw}#home .sub{margin-top:16px;font-size:15px;line-height:1.45}#home .btn{margin-top:22px;padding:12px 26px}}
 @media(max-width:760px) and (max-height:660px){#about h2{margin-bottom:1.5vh}#about .about-wrap{gap:1.5vh}#about .about-wrap .portrait,#about .about-wrap img{height:12.5vh}#about .bio p{margin-bottom:.9vh}}
 @media(max-width:760px){header{padding:16px 4vw}nav{gap:12px}nav a{font-size:9.5px;letter-spacing:.06em}header img{height:26px}#dots{display:none}.panel{padding:90px 6vw 60px}h1{font-size:15vw}}
+@media(max-height:520px){.panel{padding:76px 5vw 20px;overflow-y:auto}h1{font-size:clamp(32px,9vh,64px)}}
+@media(prefers-reduced-motion:reduce){#wa,#wa:before{animation:none}}
 </style>
 </head>
 <body>
@@ -232,7 +241,7 @@ body.mosaic-on #gemgrid{top:92px}
     <div class="hero-txt"><div class="tag">Videographer · Photographer · Editor</div>
     <h1 class="hero-pull"><span class="ln">I capture</span><span class="ln"><em>stories</em></span><span class="ln">in motion.</span></h1>
     <p class="sub">Reels, promos, interviews and photography — shot, cut and graded.</p>
-    <div><a class="btn" onclick="go(1)">What I do</a></div></div>
+    <div><a class="btn" href="#services" onclick="go(1);return false">What I do</a></div></div>
   </section>
 
   <section class="panel" id="services">
@@ -267,7 +276,7 @@ body.mosaic-on #gemgrid{top:92px}
 
 <a id="wa" href="https://wa.me/201020306044?text=Hi%20Deva%2C%20I%27d%20like%20to%20discuss%20a%20project" target="_blank" rel="noopener" aria-label="Chat with Deva on WhatsApp"><span class="wa-tip">Chat with Deva 👋</span><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
 <div id="toast"></div>
-<div id="modal"><button id="close" aria-label="Close">×</button><div class="box" id="box"></div></div>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Preview"><button id="close" aria-label="Close">×</button><div class="box" id="box"></div></div>
 
 <script>
 /* ============ EDIT YOUR CONTENT HERE ============
@@ -288,19 +297,11 @@ const PROJECTS=[
  {title:"Link Development Interview",type:"interview",media:{drive:"1P1qe4jvA9KKQZKBZgKLagufD4RB24eU3"},thumb:G("1P1qe4jvA9KKQZKBZgKLagufD4RB24eU3",800)},
  {title:"80s",type:"reels",v:1,media:{drive:"1fYdmsyGjFuUUG75XROxwq0gG4t66S9pp"},thumb:G("1fYdmsyGjFuUUG75XROxwq0gG4t66S9pp",800)},
  {title:"3nd 3mr",type:"film",media:{drive:"1u04BoZK_si1dB8rEkSE-zZ-UbwE3mdu_"},thumb:G("1u04BoZK_si1dB8rEkSE-zZ-UbwE3mdu_",800)},
- {title:"Photography 01",type:"photo",media:{img:G("1W-kwC-IUcM3EvLklQ0LF69nonVK_8mc8",1800)},thumb:G("1W-kwC-IUcM3EvLklQ0LF69nonVK_8mc8",700)},
- {title:"Photography 02",type:"photo",media:{img:G("1iFcU3_YhGvP1OYT5-ZsGj5SxTEVQsQX8",1800)},thumb:G("1iFcU3_YhGvP1OYT5-ZsGj5SxTEVQsQX8",700)},
- {title:"Photography 03",type:"photo",media:{img:G("1IvlnQnsiU9Do3SwXUx03wAhvxzMVTXGz",1800)},thumb:G("1IvlnQnsiU9Do3SwXUx03wAhvxzMVTXGz",700)},
- {title:"Photography 04",type:"photo",media:{img:G("1CHoS0vA3CpdUlOCtYRXi5SP10ooqDT2j",1800)},thumb:G("1CHoS0vA3CpdUlOCtYRXi5SP10ooqDT2j",700)},
- {title:"Photography 05",type:"photo",media:{img:G("1cuF2n7xIdXzfl-ZPyKd8pu9754gS3sGG",1800)},thumb:G("1cuF2n7xIdXzfl-ZPyKd8pu9754gS3sGG",700)},
- {title:"Photography 06",type:"photo",media:{img:G("1uIeuLCfAI80EugDyc027B5vM0Guakhdu",1800)},thumb:G("1uIeuLCfAI80EugDyc027B5vM0Guakhdu",700)},
- {title:"Photography 07",type:"photo",media:{img:G("1nsa9LICr9TENwOcegVt-QNLo7KaXIvY0",1800)},thumb:G("1nsa9LICr9TENwOcegVt-QNLo7KaXIvY0",700)},
+       {title:"Photography 07",type:"photo",media:{img:G("1nsa9LICr9TENwOcegVt-QNLo7KaXIvY0",1800)},thumb:G("1nsa9LICr9TENwOcegVt-QNLo7KaXIvY0",700)},
  {title:"Photography 08",type:"photo",media:{img:G("1bOaYFOB91LBHfRNaB45JOBD4VmOMO_ze",1800)},thumb:G("1bOaYFOB91LBHfRNaB45JOBD4VmOMO_ze",700)},
  {title:"Photography 09",type:"photo",media:{img:G("1ejyB0EtJPs3XaEpdAPNjCJGYGlwVJ2b8",1800)},thumb:G("1ejyB0EtJPs3XaEpdAPNjCJGYGlwVJ2b8",700)},
  {title:"Photography 10",type:"photo",media:{img:G("1hUNqML4C5CHSX-yTNNxJyCBEaWOREaiG",1800)},thumb:G("1hUNqML4C5CHSX-yTNNxJyCBEaWOREaiG",700)},
- {title:"Photography 11",type:"photo",media:{img:G("1etae2Q-r-n9XdLU3UbmhVZjggXRYPbS8",1800)},thumb:G("1etae2Q-r-n9XdLU3UbmhVZjggXRYPbS8",700)},
- {title:"Photography 12",type:"photo",media:{img:G("1iJ-LSIQXZckD0eVW_0BN4S-ZUDSDz8by",1800)},thumb:G("1iJ-LSIQXZckD0eVW_0BN4S-ZUDSDz8by",700)},
-{title:"Christmas",type:"reels",v:1,media:{drive:"1Gnr8vsp4F6aVKIK2v5G-wgzDZtdRNmHV"},thumb:G("1Gnr8vsp4F6aVKIK2v5G-wgzDZtdRNmHV",800)},
+  {title:"Christmas",type:"reels",v:1,media:{drive:"1Gnr8vsp4F6aVKIK2v5G-wgzDZtdRNmHV"},thumb:G("1Gnr8vsp4F6aVKIK2v5G-wgzDZtdRNmHV",800)},
 {title:"Summer Vibes",type:"reels",v:1,media:{drive:"1LQ_zAFv6dP8G1EgxvlBOai5UQx2bnMjb"},thumb:G("1LQ_zAFv6dP8G1EgxvlBOai5UQx2bnMjb",800)},
 {title:"Suhur Reel",type:"reels",v:1,media:{drive:"19RjDC_ueOz2ujDKMeRX2JBvTTD4Z5P45"},thumb:G("19RjDC_ueOz2ujDKMeRX2JBvTTD4Z5P45",800)},
 {title:"AIO",type:"promo",media:{drive:"1z7BI9HICpH48Aj_OyV4m71myDvHtizQz"},thumb:G("1z7BI9HICpH48Aj_OyV4m71myDvHtizQz",800)},
@@ -415,7 +416,7 @@ const SERVICES=[
  ["Promo Videos","Cinematic brand and product films that sell.",["Concept","Shooting","Colour grade"],"promo",["Promo 01","Promo 02","Iftar Promo","Resan Promo","AIO","ICT 2025","ICT 2024","Souhor 2024","S&F 2024","S&F 2025","Souhor 2025","IDC Samah","El Malahy","Noran"]],
  ["Interviews","Clean multi-cam interviews with crisp audio and lighting.",["Multi-cam","Pro audio","Lighting"],"interview",["Link Development Interview","IDC Samah","Noran"]],
  ["Video Editing","Cutting, colour grading, sound design and motion graphics.",["Colour","Sound design","Motion graphics"],"film",["Gitex","The Grand Egyptian Museum","3nd 3mr"]],
- ["Photography","Portraits, products, events and lifestyle.",["Portraits","Products","Events","Lifestyle"],"photo",["Photography 01","Photography 02","Photography 03","Photography 04","Photography 05","Photography 06","Photography 07","Photography 08","Photography 09","Photography 10","Photography 11","Photography 12","Aydi 01","Aydi 02","Aydi 03","Aydi 04","Aydi 05","Aydi 06","Aydi 07","Aydi 08","Aydi 09","Aydi 10","Aydi 11","Aydi 12","Aydi 13","Aydi 14","Aydi 15","Aydi 16","Aydi 17","Aydi 18","Aydi 19","Aydi 20","Aydi 21","Aydi 22","Aydi 23","Aydi 24","Aydi 25","Instabug 01","Instabug 02","Instabug 03","Instabug 04","Instabug 05","Instabug 06","Instabug 07","Instabug 08","Instabug 09","Instabug 10","Instabug 11","Instabug 12","Instabug 13","Instabug 14","Instabug 15","Instabug 16","Instabug 17","Instabug 18","Instabug 19","Instabug 20","Instabug 21","Instabug 22","Instabug 23","Instabug 24","Instabug 25","Instabug 26","Instabug 27","Instabug 28","Instabug 29","Instabug 30","Instabug 31","Instabug 32","Instabug 33","Instabug 34","Instabug 35","Proteinea 01","Proteinea 02","Proteinea 03","Proteinea 04","Proteinea 05","Proteinea 06","Proteinea 07","Proteinea 08","Proteinea 09","Proteinea 10","Proteinea 11","Proteinea 12","Resan 01","Resan 02","Resan 03","Resan 04","Resan 05","Resan 06","Resan 07","Resan 08","Resan 09","Resan 10","Resan 11","Resan 12","LinkDev 01","LinkDev 02","LinkDev 03","LinkDev 04","LinkDev 05","LinkDev 06","LinkDev 07","LinkDev 08","LinkDev 09","LinkDev 10","LinkDev 11","LinkDev 12"]]
+ ["Photography","Portraits, products, events and lifestyle.",["Portraits","Products","Events","Lifestyle"],"photo",["Photography 07","Photography 08","Photography 09","Photography 10","Aydi 01","Aydi 02","Aydi 03","Aydi 04","Aydi 05","Aydi 06","Aydi 07","Aydi 08","Aydi 09","Aydi 10","Aydi 11","Aydi 12","Aydi 13","Aydi 14","Aydi 15","Aydi 16","Aydi 17","Aydi 18","Aydi 19","Aydi 20","Aydi 21","Aydi 22","Aydi 23","Aydi 24","Aydi 25","Instabug 01","Instabug 02","Instabug 03","Instabug 04","Instabug 05","Instabug 06","Instabug 07","Instabug 08","Instabug 09","Instabug 10","Instabug 11","Instabug 12","Instabug 13","Instabug 14","Instabug 15","Instabug 16","Instabug 17","Instabug 18","Instabug 19","Instabug 20","Instabug 21","Instabug 22","Instabug 23","Instabug 24","Instabug 25","Instabug 26","Instabug 27","Instabug 28","Instabug 29","Instabug 30","Instabug 31","Instabug 32","Instabug 33","Instabug 34","Instabug 35","Proteinea 01","Proteinea 02","Proteinea 03","Proteinea 04","Proteinea 05","Proteinea 06","Proteinea 07","Proteinea 08","Proteinea 09","Proteinea 10","Proteinea 11","Proteinea 12","Resan 01","Resan 02","Resan 03","Resan 04","Resan 05","Resan 06","Resan 07","Resan 08","Resan 09","Resan 10","Resan 11","Resan 12","LinkDev 01","LinkDev 02","LinkDev 03","LinkDev 04","LinkDev 05","LinkDev 06","LinkDev 07","LinkDev 08","LinkDev 09","LinkDev 10","LinkDev 11","LinkDev 12"]]
 ];
 const LABEL={all:"All",reels:"Reels",promo:"Promo",film:"Films",interview:"Interviews",editing:"Editing",photo:"Photography"};
 /* ================================================= */
@@ -424,10 +425,10 @@ let cur=0,lock=false,lockT=0;
 function holdLock(ms){lock=true;clearTimeout(lockT);lockT=setTimeout(()=>{lock=false},ms||500)}
 function extendLock(ms){if(!lock)return;clearTimeout(lockT);lockT=setTimeout(()=>{lock=false},ms||420)}
 const $=s=>document.querySelector(s);
-$('#nav').innerHTML=NAMES.map((n,i)=>`<a onclick="go(${i})">${n}</a>`).join('');
+$('#nav').innerHTML=NAMES.map((n,i)=>`<a href="#${n.toLowerCase()}" onclick="go(${i});return false">${n}</a>`).join('');
 $('#dots').innerHTML=NAMES.map((n,i)=>`<i title="${n}" onclick="go(${i})"></i>`).join('');
 const WA='https://wa.me/201020306044';
-let modalOpen=false;const OK=new Set();
+let modalOpen=false,modalOpener=null;const OK=new Set();
 function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function imgFix(el){const s=el.getAttribute("src")||"";if(!el.dataset.t){el.dataset.t="1";if(s.indexOf("lh3.googleusercontent.com/d/")>-1){const id=s.split("/d/")[1].split("=")[0];el.src="https://drive.google.com/thumbnail?id="+id+"&sz=w1800";return}if(s.indexOf("drive.google.com/thumbnail")>-1){const m=s.match(/id=([^&]+)/);if(m){el.src="https://lh3.googleusercontent.com/d/"+m[1]+"=w1800";return}}}const h=el.closest("figure,.gt,.card");if(h)h.style.display="none"}
 function isV(p){return !p.media.img}
@@ -449,7 +450,7 @@ $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
  return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,3).join(',')}" data-all="${it.slice(0,8).join(',')}">${it.slice(0,3).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
-let si=0,gemOn=false,galState=0;
+let si=0,gemOn=false,galState=0,gemMode='',gemIdx=0;
 const GEM_SLUG='the-grand-egyptian-museum';
 const gv=$('#gemv'),gemEl=$('#gem');
 document.body.appendChild(gemEl);
@@ -640,8 +641,6 @@ function silenceAll(){let any=false;
  document.querySelectorAll('video').forEach(v=>{if(v.muted)return;v.muted=true;any=true;try{v.pause()}catch(e){}});
  gemSnd=null;if(any){try{sndLabel()}catch(e){}}}
 function gemUnlock(){}
-function gemUnlock(){try{if(sessionStorage.getItem('gemSnd')!=='1')return}catch(e){return}
- if(gemOn&&gemMode==='grid'){gemAudible();gemSoundLoop()}}
 let gemIO=null;
 function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  const vids=[...gg.querySelectorAll('video')];
@@ -747,17 +746,18 @@ function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelect
 function fitSvc(){const w=$('#svc');const its=[...w.querySelectorAll('.svc-item')];if(!its.length)return;
  let h=0;its.forEach(el=>{const k=[...el.children];if(k.length)h=Math.max(h,Math.max(...k.map(c=>c.offsetTop+c.offsetHeight)))});
  w.style.height=Math.round(h)+'px'}
-fitSvc();addEventListener('resize',fitSvc);
+fitSvc();let _rz;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{fitSvc();if(cur===1){layoutDeck(si);const g=$('#gemgrid');if(g&&g.firstChild&&g.style.display!=='none'&&!g.classList.contains('warm'))mosaicLayout(g.firstChild)}},180)});
 setS(0);bind();
-function openM(i){silenceAll();const p=PROJECTS[i],m=p.media;let h='';
+function openM(i){modalOpener=document.activeElement;silenceAll();const p=PROJECTS[i],m=p.media;let h='';
  if(isV(p)){h=`<video src="${vsrc(p)}" poster="${psrc(p)}" controls autoplay playsinline loop controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false"></video>`;if(m.drive)setTimeout(()=>{const v=$('#box video');if(v&&v.networkState===3)v.outerHTML=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`},2500)}
  else if(m.drive)h=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.youtube)h=`<iframe src="https://www.youtube.com/embed/${m.youtube}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.video)h=`<video src="${m.video}" controls autoplay playsinline></video>`;
  else if(m.img)h=`<img src="${m.img}" alt="">`;
- $('#box').innerHTML=h;$('#modal').classList.add('on');modalOpen=true;const mv=$('#box video');if(mv){const pr=mv.play();if(pr)pr.catch(()=>{mv.muted=true;mv.play().catch(()=>{})})}sync()}
-function closeM(){silenceAll();$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;if(cur===1&&galState===0)armFlip(si);sync()}
+ $('#box').innerHTML=h;$('#modal').classList.add('on');modalOpen=true;try{$('#close').focus()}catch(e){}const mv=$('#box video');if(mv){const pr=mv.play();if(pr)pr.catch(()=>{mv.muted=true;mv.play().catch(()=>{})})}sync()}
+function closeM(){silenceAll();$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;try{if(modalOpener&&modalOpener.focus)modalOpener.focus()}catch(e){}if(cur===1&&galState===0)armFlip(si);sync()}
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen){e.preventDefault();closeM()}},true);
 
 let goTok=0;
 function go(i){silenceAll();if(i!==1){document.querySelectorAll('#sprev video').forEach(v=>{if(!v.paused){try{v.pause()}catch(e){}}})}if(modalOpen)closeM();if(i!==1&&typeof gemOn!=='undefined'&&gemOn){try{gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');const g=$('#gemgrid');if(g){g.classList.add('warm')}}catch(e){}}
