@@ -23,7 +23,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-
 header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw}
 header img{height:46px;cursor:pointer}
 nav{display:flex;gap:28px}
-nav a{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);cursor:pointer;transition:.3s;position:relative;text-decoration:none}
+nav a{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);cursor:pointer;transition:.3s;position:relative}
 nav a.on,nav a:hover{color:var(--fg)}
 nav a.on:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--acc)}
 #stage{position:fixed;inset:0;z-index:5}
@@ -69,9 +69,6 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 #wa{transition:opacity .45s ease,transform .45s ease}
 #gem{position:fixed;inset:0;z-index:30;background:#0a0a0b;opacity:0;pointer-events:none;transition:opacity .55s ease}
 #gem.on{opacity:1;pointer-events:auto}
-#gem video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
-#gemsnd{position:absolute;right:28px;bottom:28px;z-index:31;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 16px;font:500 11px/1 'Space Grotesk',sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
-#gemsnd:hover{background:rgba(0,0,0,.7)}
 #modal{position:fixed;inset:0;z-index:50;background:#0a0a0b;display:none;align-items:center;justify-content:center;padding:5vw}
 #modal.on{display:flex}
 #modal .box{width:min(1100px,100%);height:80vh;max-height:80vh;background:#000;border-radius:12px;overflow:hidden;display:flex;justify-content:center;align-items:center}
@@ -97,22 +94,21 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .svc-item p{color:var(--mut);font-size:19px;line-height:1.6;max-width:520px}
 .svc-item ul{list-style:none;display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .svc-item li{border:1px solid var(--line);padding:7px 16px;border-radius:30px;font-size:13px;letter-spacing:.08em;background:rgba(10,10,11,.6)}
-.svc-item h3{position:relative;width:max-content;max-width:100%}
-.svc-item h3 .fx-layer{position:absolute;left:0;top:0;right:0;bottom:0;display:block;pointer-events:none;z-index:2;
- background-image:radial-gradient(circle var(--fxr,240px) at var(--mx,50%) var(--my,50%),
-  rgba(225,29,46,1) 0%,
-  rgba(225,29,46,1) 34%,
-  rgba(227,34,50,.94) 46%,
-  rgba(233,52,67,.80) 58%,
-  rgba(242,96,107,.55) 70%,
-  rgba(250,152,160,.30) 80%,
-  rgba(250,152,160,.14) 86%,
-  rgba(255,255,255,0) 92%);
- -webkit-background-clip:text;background-clip:text;
- opacity:0;transition:opacity .4s ease;will-change:opacity}
-.svc-item h3 .fx-layer,.svc-item h3 .fx-layer *{color:transparent!important;-webkit-text-fill-color:transparent!important}
-.svc-item h3.fx-on .fx-layer{opacity:1}
-@media(max-width:760px){.svc-item h3 .fx-layer{background-image:radial-gradient(circle var(--fxr,34px) at var(--mx,50%) var(--my,50%),rgba(225,29,46,1) 0%,rgba(225,29,46,1) 55%,rgba(227,34,50,.92) 66%,rgba(233,52,67,.72) 76%,rgba(242,96,107,.44) 86%,rgba(250,152,160,.18) 94%,rgba(255,255,255,0) 100%)}}
+@property --fxr{syntax:'<length>';inherits:true;initial-value:0px}
+.svc-item h3{position:relative;width:max-content;max-width:100%;
+ background-image:radial-gradient(circle var(--fxr,0px) at var(--mx,50%) var(--my,50%),
+  rgb(225,29,46) 0%,
+  rgb(225,29,46) 34%,
+  rgb(228,47,62) 46%,
+  rgb(235,91,103) 58%,
+  rgb(243,163,169) 70%,
+  rgb(247,217,220) 80%,
+  rgb(249,232,233) 86%,
+  #f5f5f5 92%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+ transition:--fxr .4s ease}
+@media(max-width:760px){.svc-item h3{background-image:radial-gradient(circle var(--fxr,0px) at var(--mx,50%) var(--my,50%),rgb(225,29,46) 0%,rgb(225,29,46) 55%,rgb(227,46,60) 66%,rgb(236,111,121) 76%,rgb(247,185,189) 86%,rgb(249,228,230) 94%,#f5f5f5 100%)}}
+@media(forced-colors:active){.svc-item h3{background-image:none;color:CanvasText;-webkit-text-fill-color:CanvasText}}
 #sprog{display:flex;gap:10px;align-items:center;margin-top:10px}
 #sprog i{width:34px;height:3px;border-radius:2px;background:var(--line);cursor:pointer;transition:.4s}
 #sprog i.on{background:var(--acc);width:60px}
@@ -208,6 +204,11 @@ body.mosaic-on #gemgrid{top:92px}
 #gemgrid .gcol{display:flex;flex-direction:column;height:auto;min-width:0;flex:0 0 auto}
 #gemgrid .gt{position:relative;cursor:pointer;overflow:hidden;background:transparent}
 #gemgrid .gt video,#gemgrid .gt img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+#gemgrid .gtsnd{position:absolute;right:8px;top:8px;z-index:3;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s ease,border-color .2s ease;touch-action:manipulation}
+#gemgrid .gtsnd:hover{background:rgba(0,0,0,.8)}
+#gemgrid .gtsnd.on{background:var(--acc);border-color:var(--acc)}
+#gemgrid .gtsnd:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#gemgrid .gtsnd svg{width:15px;height:15px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .dc .dcp{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;transition:opacity .2s}
 .dc.playing .dcp{opacity:0}
@@ -246,7 +247,7 @@ body.mosaic-on #gemgrid{top:92px}
 
   <section class="panel" id="services">
     <div class="svc-layout"><div><div class="svcwrap" id="svc"></div></div><div id="sprev"></div></div>
-    <div id="gem"><div id="gemgrid"></div><video id="gemv" muted loop playsinline preload="none" disablepictureinpicture oncontextmenu="return false"></video><button id="gemsnd" aria-label="Turn sound on">Sound off</button></div>
+    <div id="gem"><div id="gemgrid"></div></div>
   </section>
 
   <section class="panel" id="about">
@@ -449,26 +450,12 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="tag">
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,3).join(',')}" data-all="${it.slice(0,8).join(',')}">${it.slice(0,3).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k})">${isV(p)?`<video muted playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,3).join(',')}" data-all="${it.slice(0,8).join(',')}">${it.slice(0,3).map(k=>{const p=PROJECTS[k];return `<figure class="dc" onclick="openM(${k},this)">${isV(p)?`<video muted playsinline preload="none" data-src="${vsrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0,gemMode='',gemIdx=0;
-const GEM_SLUG='the-grand-egyptian-museum';
-const gv=$('#gemv'),gemEl=$('#gem');
+const gemEl=$('#gem');
 document.body.appendChild(gemEl);
-let sndPref=null;try{sndPref=sessionStorage.getItem('gemSnd')}catch(e){}
-function remember(v){sndPref=v;try{sessionStorage.setItem('gemSnd',v)}catch(e){}}
-function sndLabel(){const b=$('#gemsnd');if(!b)return;b.textContent=gv.muted?'Sound off':'Sound on';b.setAttribute('aria-label',gv.muted?'Turn sound on':'Turn sound off')}
 let armed=false;
 function armUnlock(){}
-function gemShow(on){
- gemOn=on;
- if(on){
-  if(gv.dataset.cur!==GEM_SLUG){gv.dataset.cur=GEM_SLUG;gv.poster=`assets/posters/${GEM_SLUG}.jpg`;gv.src=`assets/videos/${GEM_SLUG}.mp4`;gv.load()}
-  gv.muted=(sndPref!=='1');sndLabel();const pr=gv.play();
-  if(pr&&pr.catch)pr.catch(()=>{if(!gv.muted){gv.muted=true;sndLabel();const p2=gv.play();if(p2&&p2.catch)p2.catch(()=>{})}});
- }else{silenceAll();gv.pause()}
- gemEl.classList.toggle('on',on);document.body.classList.toggle('gem-on',on);sync()}
-function gemUnmute(){gv.muted=!gv.muted;remember(gv.muted?'0':'1');sndLabel();if(!gv.muted){const p=gv.play();if(p&&p.catch)p.catch(()=>{})}}
-$('#gemsnd').onclick=e=>{e.stopPropagation();gemUnmute()};
 function deckEl(i){return document.querySelector(`.deck[data-s="${i}"]`)}
 function deckRatio(d){const c=d.querySelector('.dc.front')||d.querySelector('.dc');if(!c)return +(d.dataset.ar||0.5625);
  const v=c.querySelector('video'),im=c.querySelector('img'),el=im||v;
@@ -633,13 +620,42 @@ function mosaicProbe(grid){if(!grid)return;
   if(p.complete)set()});
  mosaicLayout(grid)}
 let gemSnd=null;
-function gemMuteAll(){document.querySelectorAll('#gemgrid .gt video').forEach(v=>{v.muted=true})}
+const SND_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5H4z"/></svg>';
+const SND_ICON_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.5v-13L7.6 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 010 6"/><path d="M18.2 6.6a8 8 0 010 10.8"/></svg>';
+function gemTiles(){return [...document.querySelectorAll('#gemgrid .gt')]}
+function gemBtn(t){return t?t.querySelector('.gtsnd'):null}
+function paintSnd(t){const b=gemBtn(t);if(!b)return;const v=t.querySelector('video');const on=!!v&&!v.muted;
+ b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+ b.setAttribute('aria-label',on?'Turn sound off':'Turn sound on');
+ b.innerHTML=on?SND_ICON_ON:SND_ICON;placeSndBtn(t)}
+function placeSndBtn(t){const b=gemBtn(t),g=$('#gemgrid');if(!b||!g)return;
+ const gr=g.getBoundingClientRect(),r=t.getBoundingClientRect();if(!r.width)return;
+ const cs=getComputedStyle(g);
+ const visTop=gr.top+(parseFloat(cs.paddingTop)||0),visBot=gr.bottom-(parseFloat(cs.paddingBottom)||0);
+ const visLeft=gr.left+(parseFloat(cs.paddingLeft)||0),visRight=gr.right-(parseFloat(cs.paddingRight)||0);
+ let top=8,right=8;
+ if(r.top<visTop-1)top=Math.round(visTop-r.top+8);
+ if(r.right>visRight+1)right=Math.round(r.right-visRight+8);
+ if(r.height>46&&top>r.height-38)top=Math.max(0,Math.round(r.height-38));
+ if(r.width>46&&right>r.width-38)right=Math.max(0,Math.round(r.width-38));
+ b.style.top=Math.max(0,top)+'px';b.style.right=Math.max(0,right)+'px'}
+function paintAllSnd(){const ts=gemTiles();ts.forEach(paintSnd);
+ gemSnd=ts.find(t=>{const v=t.querySelector('video');return !!v&&!v.muted})||null}
+function gemMuteAll(){gemTiles().forEach(t=>{const v=t.querySelector('video');if(v)v.muted=true});gemSnd=null;paintAllSnd()}
 function gemSolo(t){if(modalOpen)return;const v=t&&t.querySelector('video');if(!v)return;
- document.querySelectorAll('#gemgrid .gt video').forEach(o=>{if(o!==v)o.muted=true});
- v.muted=false;if(v.paused)v.play().catch(()=>{v.muted=true})}
+ if(!v.getAttribute('src')&&v.dataset.src){v.src=v.dataset.src;v.dataset.on='1';v.load()}
+ gemTiles().forEach(o=>{const ov=o.querySelector('video');if(ov&&ov!==v)ov.muted=true});
+ v.muted=false;gemSnd=t;
+ if(v.paused)v.play().catch(()=>{v.muted=true;gemSnd=null;paintAllSnd()});
+ paintAllSnd()}
+function gemOff(t){const v=t&&t.querySelector('video');if(v)v.muted=true;if(gemSnd===t)gemSnd=null;paintAllSnd()}
+function gemToggle(t){const v=t&&t.querySelector('video');if(!v)return;if(v.muted)gemSolo(t);else gemOff(t)}
+function gemTileClick(t){const v=t&&t.querySelector('video');
+ if(v&&v.muted){gemSolo(t);return}
+ const k=t?+t.dataset.k:-1;if(k>=0)openM(k,t)}
 function silenceAll(){let any=false;
  document.querySelectorAll('video').forEach(v=>{if(v.muted)return;v.muted=true;any=true;try{v.pause()}catch(e){}});
- gemSnd=null;if(any){try{sndLabel()}catch(e){}}}
+ gemSnd=null;if(any){try{paintAllSnd()}catch(e){}}}
 function gemUnlock(){}
 let gemIO=null;
 function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
@@ -651,17 +667,19 @@ function gemPlayVisible(){const gg=$('#gemgrid');if(!gg)return;
  if(!gemIO&&'IntersectionObserver'in window){
   gemIO=new IntersectionObserver(es=>{es.forEach(e=>{const v=e.target;
    if(e.isIntersecting){if(playing()<cap)start(v)}
-   else if(!v.muted){v.muted=true;try{v.pause()}catch(err){}}})},{root:gg,rootMargin:'160px'})}
+   else if(!v.muted){v.muted=true;try{v.pause()}catch(err){}try{paintAllSnd()}catch(err2){}}})},{root:gg,rootMargin:'160px'})}
  vids.forEach(v=>gemIO?gemIO.observe(v):start(v))}
 let suppressWarm=false;
 function warmGrid(i,force){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;if(suppressWarm&&!force)return;
  if(gg.dataset.s===String(i)&&gg.firstChild&&!force){return}
  const ids=((d.dataset.all||d.dataset.items)||'').split(',').filter(x=>x!=='');
- gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" onclick="openM(${k})">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
+ gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" data-k="${k}">${isV(p)?`<video data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none"></video><button class="gtsnd" type="button" aria-pressed="false" aria-label="Turn sound on">${SND_ICON}</button>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
  gg.dataset.s=String(i);gg.style.display='flex';gg.classList.add('warm');
  gg.querySelectorAll('.gt').forEach(t=>{
   if(t._snd)return;t._snd=1;
-  t.addEventListener('click',()=>gemSolo(t));});
+  t.addEventListener('click',()=>gemTileClick(t));
+  const b=gemBtn(t);if(b)b.addEventListener('click',e=>{e.stopPropagation();gemToggle(t)});});
+ paintAllSnd();
  gg.addEventListener('pointerdown',e=>{if(!e.target.closest('.gt'))gemMuteAll()});
  mosaicLayout(gg.firstChild);
  gg.querySelectorAll('video').forEach(v=>{v.muted=true;if(!v._mr){v._mr=1;v.addEventListener('loadedmetadata',()=>{if(v.videoWidth&&v.videoHeight){const t=v.closest('.gt');if(t){const ar=(v.videoWidth/v.videoHeight).toFixed(3);if(t.dataset.ar!==ar)t.dataset.ar=ar}}const g2=$('#gemgrid').firstChild;if(g2)mosaicLayout(g2)},{once:true})}});
@@ -672,7 +690,6 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  suppressWarm=false;warmGrid(i,true);
  document.body.classList.add('svc-hide');document.body.classList.add('mosaic-on');
  gemOn=true;gemMode='grid';gemIdx=i;
- gv.pause();gv.style.display='none';$('#gemsnd').style.display='none';
  const gg=$('#gemgrid');
  gg.classList.remove('warm');gg.style.display='flex';gg.scrollTop=0;gemSnd=null;
  const g2=gg.firstChild;if(g2)mosaicLayout(g2);
@@ -680,11 +697,11 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
 function takeOff(){silenceAll();const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
  clearTimeout(takeOff._t);takeOff._t=setTimeout(()=>document.body.classList.remove('svc-hide'),600);
- gv.style.display='';$('#gemsnd').style.display='';gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
+ gemOn=false;gemMode='';gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function killDeck(el){if(!el)return;el.classList.remove('enter');el.querySelectorAll('video').forEach(v=>{if(!v.paused){try{v.pause()}catch(e){}}});if(!el.classList.contains('on'))return;
  el.style.transition='none';el.style.opacity='0';el.classList.remove('on');void el.offsetWidth;el.style.transition='';el.style.opacity=''}
 function hideDecks(keep){document.querySelectorAll('#sprev > *').forEach(el=>{if(+el.dataset.s!==keep)killDeck(el)})}
-function setS(i,keepGrid){silenceAll();if(modalOpen)closeM();if(gemOn&&!keepGrid){if(gemMode==='grid')takeOff();else gemShow(false)}const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
+function setS(i,keepGrid){silenceAll();if(modalOpen)closeM();if(gemOn&&!keepGrid)takeOff();const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
  const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
  its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
  pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)killDeck(el)});
@@ -711,9 +728,8 @@ function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelect
 (function fxInit(){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const els=[...document.querySelectorAll('.svc-item h3')];
- els.forEach(el=>{const l=document.createElement('span');l.className='fx-layer';l.setAttribute('aria-hidden','true');l.innerHTML=el.innerHTML;el.appendChild(l)});
  const radius=el=>{const w=el.getBoundingClientRect().width,fs=parseFloat(getComputedStyle(el).fontSize)||28;return Math.round(matchMedia('(max-width:760px)').matches?Math.max(16,Math.min(fs*1.2,w*0.25)):Math.max(150,Math.min(320,w*0.44)))+'px'};
- const off=el=>{if(el.classList.contains('fx-on'))el.classList.remove('fx-on')};
+ const off=el=>{if(el.classList.contains('fx-on')){el.classList.remove('fx-on');el.style.setProperty('--fxr','0px')}};
  addEventListener('pointermove',e=>{
   for(const el of els){
    const it=el.closest('.svc-item');
@@ -748,14 +764,17 @@ function fitSvc(){const w=$('#svc');const its=[...w.querySelectorAll('.svc-item'
  w.style.height=Math.round(h)+'px'}
 fitSvc();let _rz;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{fitSvc();if(cur===1){layoutDeck(si);const g=$('#gemgrid');if(g&&g.firstChild&&g.style.display!=='none'&&!g.classList.contains('warm'))mosaicLayout(g.firstChild)}},180)});
 setS(0);bind();
-function openM(i){modalOpener=document.activeElement;silenceAll();const p=PROJECTS[i],m=p.media;let h='';
+let modalFrom=null;
+function openM(i,from){modalOpener=document.activeElement;silenceAll();const p=PROJECTS[i],m=p.media;let h='';
+ const fv=from?from.querySelector('video'):null;const t0=fv?(fv.currentTime||0):0;modalFrom=t0>0?fv:null;
  if(isV(p)){h=`<video src="${vsrc(p)}" poster="${psrc(p)}" controls autoplay playsinline loop controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false"></video>`;if(m.drive)setTimeout(()=>{const v=$('#box video');if(v&&v.networkState===3)v.outerHTML=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`},2500)}
  else if(m.drive)h=`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.youtube)h=`<iframe src="https://www.youtube.com/embed/${m.youtube}?autoplay=1" allow="autoplay;fullscreen" allowfullscreen></iframe>`;
  else if(m.video)h=`<video src="${m.video}" controls autoplay playsinline></video>`;
  else if(m.img)h=`<img src="${m.img}" alt="">`;
- $('#box').innerHTML=h;$('#modal').classList.add('on');modalOpen=true;try{$('#close').focus()}catch(e){}const mv=$('#box video');if(mv){const pr=mv.play();if(pr)pr.catch(()=>{mv.muted=true;mv.play().catch(()=>{})})}sync()}
-function closeM(){silenceAll();$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;try{if(modalOpener&&modalOpener.focus)modalOpener.focus()}catch(e){}if(cur===1&&galState===0)armFlip(si);sync()}
+ $('#box').innerHTML=h;$('#modal').classList.add('on');modalOpen=true;try{$('#close').focus()}catch(e){}const mv=$('#box video');if(mv){if(t0>0){const seek=()=>{try{mv.currentTime=t0}catch(e){}};mv.addEventListener('loadedmetadata',seek,{once:true});if(mv.readyState>=1)seek()}const pr=mv.play();if(pr)pr.catch(()=>{mv.muted=true;mv.play().catch(()=>{})})}sync()}
+function closeM(){const mv=$('#box video');const at=mv?(mv.currentTime||0):0;silenceAll();
+ if(modalFrom&&at>0){try{modalFrom.currentTime=at}catch(e){}}modalFrom=null;$('#modal').classList.remove('on');$('#box').innerHTML='';modalOpen=false;try{if(modalOpener&&modalOpener.focus)modalOpener.focus()}catch(e){}if(cur===1&&galState===0)armFlip(si);sync()}
 $('#close').onclick=closeM;$('#modal').onclick=e=>{if(e.target.id=='modal')closeM()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modalOpen){e.preventDefault();closeM()}},true);
 
@@ -789,16 +808,15 @@ function step(d){if(lock)return;if(modalOpen)closeM();
     setTimeout(()=>{if(cur===1&&!gemOn)warmGrid(ni,true)},260);
     setTimeout(()=>{suppressWarm=false;gg.style.transition='';if(cur===1&&!gemOn)warmGrid(si)},700);
     holdLock(620);return}
-   gemShow(false);if(d>0){lock=true;setS(4);holdLock(620)}return}
+}
   const dk=deckEl(si);
   if(dk&&d>0){
    if(gridJustClosed){gridJustClosed=false;
     if(si>=SERVICES.length-1){lock=true;go(2);holdLock(560);return}
     lock=true;setS(si+1);holdLock(620);return}
    lock=true;takeShow(si);holdLock(620);return}
-  if(d>0&&si===3){lock=true;gemShow(true);holdLock(700);return}
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);holdLock(620);return}}
- if(gemOn)gemShow(false);lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
+ lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1)setS(d>0?0:SERVICES.length-1);
  holdLock(560)}
 function galCanScroll(g,d){if(!g)return false;const cs=getComputedStyle(g);if(cs.overflowY==='hidden'&&cs.overflowX==='hidden')return false;if(g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 function canScroll(el,d){const g=el.closest('#grid')||el.closest('.gal.open');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
