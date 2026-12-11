@@ -204,7 +204,9 @@ body.mosaic-on #gemgrid{top:0;bottom:0;padding:0}
 #gemgrid.warm{opacity:0;pointer-events:none}
 #gemgrid .gcols{display:flex;align-items:stretch;justify-content:center;gap:10px;height:auto;overflow:visible}
 #gemgrid .gcol{display:flex;flex-direction:column;height:auto;min-width:0;flex:0 0 auto}
-#gemgrid .gt{position:relative;cursor:pointer;overflow:hidden;background:transparent}
+#gemgrid .gt{position:relative;cursor:pointer;overflow:hidden;background-color:transparent;background-size:cover;background-position:center}
+#gemgrid .gt video{opacity:0;transition:opacity .18s ease}
+#gemgrid .gt video.ready{opacity:1}
 #gemgrid .gt video,#gemgrid .gt img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
 #gemgrid .gtsnd{position:absolute;right:8px;top:8px;z-index:3;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .2s ease,border-color .2s ease;touch-action:manipulation}
 #gemgrid .gtsnd:hover{background:rgba(0,0,0,.8)}
@@ -453,8 +455,9 @@ function vsrc(p){return p.src||`assets/videos/${slug(p.title)}.mp4`}
 function isPhone(){return matchMedia('(max-width:759px)').matches}
 function psrc(p,small){if(small&&p.p480)return p.p480;return p.poster||`assets/posters/${slug(p.title)}.jpg`}
 function isPromo(p){return !!p&&p.type==='promo'}
-function teaserSrc(p){return isPromo(p)?`assets/videos/teaser/${slug(p.title)}.mp4`:vsrc(p)}
-function fullSrc(p){return isPromo(p)?`assets/videos/g640/${slug(p.title)}.mp4`:vsrc(p)}
+const GEM_INTRO_MODE='file',GEM_INTRO_DIR='assets/videos/intro',GEM_CONC=3;
+function introSrc(p){if(!isPromo(p))return vsrc(p);return GEM_INTRO_MODE==='range'?fullSrc(p)+'#t=0,5':`${GEM_INTRO_DIR}/${slug(p.title)}.mp4`}
+function fullSrc(p){return isPromo(p)?`assets/videos/g480/${slug(p.title)}.mp4`:vsrc(p)}
 function cardHTML(p,i){const gr=`linear-gradient(135deg,hsl(${(i*53)%360} 40% 18%),#0a0a0b)`;const bg=p.thumb?`background-image:url('${p.thumb}'),${gr}`:`background:${gr}`;
  return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()" onerror="this.style.display='none'"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div></div>`}
 const iol=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target.querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}iol.unobserve(e.target)})},{rootMargin:'500px'});
@@ -470,7 +473,8 @@ $('#svc').innerHTML=SERVICES.map((v,i)=>`<div class="svc-item"><div class="tag">
 $('#sprev').innerHTML=SERVICES.map((v,i)=>{let it=v[4].map(t=>PROJECTS.findIndex(p=>p.title===t)).filter(x=>x>-1);
  if(i===3){const mi=it.findIndex(k=>PROJECTS[k].title==='The Grand Egyptian Museum');if(mi>0)it=[it[mi],...it.filter((_,j)=>j!==mi)]}
  const inner=it.length?it.map(k=>cardHTML(PROJECTS[k],k)).join(''):`<div class="pv-cta"><b>Samples on request</b><span>Message me to see ${v[0].toLowerCase()} work.</span><a class="btn" href="${WA}" target="_blank" rel="noopener">WhatsApp me</a></div>`;
- return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${it.slice(0,3).join(',')}" data-all="${(i===1?it:it.slice(0,8)).join(',')}">${it.slice(0,3).map(k=>{const p=PROJECTS[k];return `<figure class="dc">${isV(p)?`<video muted playsinline preload="none" data-src="${fullSrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
+ const dk=(i===1?['Promo 01','Promo 02','Promo 03'].map(t=>PROJECTS.findIndex(q=>q.title===t)).filter(k=>k>=0):it.slice(0,3));
+ return `<div class="deck" data-s="${i}" data-ph="0" data-ar="${{reels:0.5625,promo:1.7778,interview:1.7778,film:1.7778,photo:1.5}[v[3]]||0.5625}" data-items="${dk.join(',')}" data-all="${(i===1?it:it.slice(0,8)).join(',')}">${dk.map(k=>{const p=PROJECTS[k];return `<figure class="dc">${isV(p)?`<video muted playsinline preload="none" data-src="${fullSrc(p)}" poster="${psrc(p)}"></video><img class="dcp" src="${psrc(p)}" alt="" fetchpriority="high" decoding="async">`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</figure>`}).join('')}</div>`}).join('');
 let si=0,gemOn=false,galState=0,gemMode='',gemIdx=0;
 const gemEl=$('#gem');
 document.body.appendChild(gemEl);
@@ -609,7 +613,7 @@ function mosaicBanded(grid){
   const fp=featPos[bi%featPos.length]%k;
   for(let i=0;i<k;i++){
    const t=seq[p++]; if(!t)break;
-   t.style.cssText='height:'+bandH+'px;min-width:0;width:auto;flex:'+((i===fp)?'1 1 auto':'0 0 '+u+'px');
+   t.style.cssText='height:'+bandH+'px;min-width:0;width:auto;flex:'+((i===fp)?'1 1 auto':'0 0 '+u+'px')+(t.dataset.bg?';background-image:url('+t.dataset.bg+');background-size:cover;background-position:center':'');
    band.appendChild(t);
   }
   G.appendChild(band);
@@ -727,7 +731,8 @@ function gemSolo(t){if(modalOpen)return;const v=t&&t.querySelector('video');if(!
 function gemOff(t){const v=t&&t.querySelector('video');if(v)muteAudio(v);if(gemSnd===t)gemSnd=null;paintAllSnd()}
 function gemToggle(t){const v=t&&t.querySelector('video');if(!v)return;if(gemSnd===t)gemOff(t);else gemSolo(t)}
 function gemTileClick(t){const v=t&&t.querySelector('video');
- if(v&&v.dataset.silent!=='1'&&gemSnd!==t){gemSolo(t);return}
+ if(v&&gemPromo){if(gemSnd===t)gemOff(t);else gemSolo(t);return}
+ if(v&&gemSnd!==t){gemSolo(t);return}
  const k=t?+t.dataset.k:-1;if(k>=0)openM(k,t)}
 function silenceAll(){let any=false;
  document.querySelectorAll('video').forEach(v=>{if(v.muted&&v.paused)return;
@@ -756,7 +761,7 @@ function gemRotate(){gemRotT=null;if(!gemVis.size)return;
  if(gemWaiting().length)gemRotT=setTimeout(gemRotate,4500)}
 function gemSweep(){if(!gemVis.size)return;const arr=[...gemVis].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
  for(const v of arr){if(gemActive()>=gemBudget())break;if(v.dataset.on!=='1')gemLoadTile(v)}
- if(!gemRotT&&gemWaiting().length&&gemActive()>=gemBudget())gemRotT=setTimeout(gemRotate,4500)}
+ if(!gemPromo&&!gemRotT&&gemWaiting().length&&gemActive()>=gemBudget())gemRotT=setTimeout(gemRotate,4500)}
 function gemReleaseTile(v){if(!v)return;const t=v.closest('.gt');if(t&&gemSnd===t)return;
  if(!v.paused){try{v.pause()}catch(e){}}
  if(v.getAttribute('src')){try{v.removeAttribute('src');v.load()}catch(e){}}
@@ -778,7 +783,7 @@ function warmGrid(i,force){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
  const ids=((d.dataset.all||d.dataset.items)||'').split(',').filter(x=>x!=='');
  gemVis=new Set();
  gemPromo=isPromo(PROJECTS[+ids[0]]);clearTimeout(gemRotT);gemRotT=null;gemRotN=0;
- gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" data-k="${k}">${isV(p)?`<video data-src="${teaserSrc(p)}" data-full="${fullSrc(p)}" data-silent="${isPromo(p)?1:0}" poster="${psrc(p,isPhone())}" muted loop playsinline preload="none"></video>${isPromo(p)?'':`<button class="gtsnd" type="button" aria-pressed="false" aria-label="Turn sound on">${SND_ICON}</button>`}`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
+ gg.innerHTML='<div class="gcols">'+ids.map(k=>{const p=PROJECTS[+k];return `<div class="gt" data-k="${k}" data-bg="${psrc(p,isPhone())}">${isV(p)?`<video data-src="${isPromo(p)?fullSrc(p):vsrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready')"></video><button class="gtsnd" type="button" aria-pressed="false" aria-label="Turn sound on">${SND_ICON}</button>`:`<img src="${p.thumb||p.media.img}" alt="${p.title}" loading="lazy" decoding="async" onerror="imgFix(this)">`}</div>`}).join('')+'</div>';
  gg.dataset.s=String(i);gg.style.display='flex';gg.classList.add('warm');
  gg.querySelectorAll('.gt').forEach(t=>{
   if(t._snd)return;t._snd=1;
