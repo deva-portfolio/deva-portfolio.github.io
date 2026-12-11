@@ -105,6 +105,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
  opacity:0;transition:opacity .4s ease;will-change:opacity}
 .svc-item h3 .fx-layer,.svc-item h3 .fx-layer *{color:transparent!important;-webkit-text-fill-color:transparent!important}
 .svc-item h3.fx-on .fx-layer{opacity:1}
+@media(max-width:760px){.svc-item h3 .fx-layer{background-image:radial-gradient(circle var(--fxr,34px) at var(--mx,50%) var(--my,50%),rgba(225,29,46,1) 0%,rgba(225,29,46,1) 55%,rgba(227,34,50,.92) 66%,rgba(233,52,67,.72) 76%,rgba(242,96,107,.44) 86%,rgba(250,152,160,.18) 94%,rgba(255,255,255,0) 100%)}}
 #sprog{display:flex;gap:10px;align-items:center;margin-top:10px}
 #sprog i{width:34px;height:3px;border-radius:2px;background:var(--line);cursor:pointer;transition:.4s}
 #sprog i.on{background:var(--acc);width:60px}
@@ -712,7 +713,7 @@ function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelect
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const els=[...document.querySelectorAll('.svc-item h3')];
  els.forEach(el=>{const l=document.createElement('span');l.className='fx-layer';l.setAttribute('aria-hidden','true');l.innerHTML=el.innerHTML;el.appendChild(l)});
- const radius=el=>Math.round(Math.max(150,Math.min(320,el.getBoundingClientRect().width*0.44)))+'px';
+ const radius=el=>{const w=el.getBoundingClientRect().width,fs=parseFloat(getComputedStyle(el).fontSize)||28;return Math.round(matchMedia('(max-width:760px)').matches?Math.max(16,Math.min(fs*1.2,w*0.25)):Math.max(150,Math.min(320,w*0.44)))+'px'};
  const off=el=>{if(el.classList.contains('fx-on'))el.classList.remove('fx-on')};
  addEventListener('pointermove',e=>{
   for(const el of els){
