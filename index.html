@@ -23,7 +23,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-
 header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 5vw}
 header img{height:46px;cursor:pointer}
 nav{display:flex;gap:28px}
-nav a{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);cursor:pointer;transition:.3s;position:relative}
+nav a{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);cursor:pointer;transition:.3s;position:relative;text-decoration:none}
 nav a.on,nav a:hover{color:var(--fg)}
 nav a.on:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--acc)}
 #stage{position:fixed;inset:0;z-index:5}
@@ -220,7 +220,7 @@ body.mosaic-on #gemgrid{top:92px}
 @media(max-width:760px){.mail{white-space:normal}}
 @media(max-width:760px) and (max-height:760px){.about-wrap .portrait,.about-wrap img{height:20vh}.about-wrap .bio p{font-size:13px;line-height:1.38;margin:0 0 9px}#home{padding-bottom:64px}#home h1{font-size:12.4vw}#home .sub{margin-top:16px;font-size:15px;line-height:1.45}#home .btn{margin-top:22px;padding:12px 26px}}
 @media(max-width:760px) and (max-height:660px){#about h2{margin-bottom:1.5vh}#about .about-wrap{gap:1.5vh}#about .about-wrap .portrait,#about .about-wrap img{height:12.5vh}#about .bio p{margin-bottom:.9vh}}
-@media(max-width:760px){header{padding:16px 4vw}nav{gap:12px}nav a{font-size:9.5px;letter-spacing:.06em}header img{height:26px}#dots{display:none}.panel{padding:90px 6vw 60px}h1{font-size:15vw}}
+@media(max-width:760px){header{padding:16px 4vw}nav{gap:12px}nav a{font-size:11px;letter-spacing:.06em}header img{height:26px}#dots{display:none}.panel{padding:90px 6vw 60px}h1{font-size:15vw}}
 @media(max-height:520px){.panel{padding:76px 5vw 20px;overflow-y:auto}h1{font-size:clamp(32px,9vh,64px)}}
 @media(prefers-reduced-motion:reduce){#wa,#wa:before{animation:none}}
 </style>
