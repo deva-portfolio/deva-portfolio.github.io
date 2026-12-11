@@ -634,7 +634,7 @@ function gainFor(v){if(v._gain)return v._gain;const ctx=audioCtx();if(!ctx)retur
 function rampGain(v,to,ms){const g=gainFor(v);if(!g)return false;
  try{const now=actx.currentTime;g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(g.gain.value,now);g.gain.linearRampToValueAtTime(to,now+ms/1000)}catch(e){return false}
  return true}
-function startAudio(v){if(!v)return;clearTimeout(v._stopT);v.muted=false;rampGain(v,1,300);
+function startAudio(v){if(!v)return;clearTimeout(v._stopT);v.muted=false;rampGain(v,1,600);
  if(v.paused){const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;gemSnd=null;paintAllSnd()})}}
 function stopAudio(v){if(!v)return;if(v.muted&&v.paused)return;
  if(!rampGain(v,0,200)){v.muted=true;try{v.pause()}catch(e){}return}
