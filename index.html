@@ -584,6 +584,7 @@ function planMosaic(n,R,W,H,g){
  return colsBest||rowsBest;
 }
 
+function tileGap(){return matchMedia('(max-width:760px)').matches?3:4}
 function mosaicBanded(grid){
  let G=grid;
  if(!(G.classList&&G.classList.contains('gcols'))){G=G.querySelector('.gcols')||G}
@@ -591,7 +592,7 @@ function mosaicBanded(grid){
  const cs=getComputedStyle(box);
  const W=Math.max(120,(box.clientWidth||innerWidth)-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0));
  const H=Math.max(120,(box.clientHeight||innerHeight)-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0));
- const g=Math.max(8,Math.min(14,Math.round(W*0.009)));
+ const g=tileGap();
  const tiles=(G._order||(G._order=[...G.querySelectorAll('.gt')]));
  const n=tiles.length; if(!n)return;
  const phone=W<760;
@@ -633,7 +634,7 @@ function mosaicLayout(grid){if(!grid)return;
  const H=Math.max(120,(box.clientHeight||innerHeight)-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0));
  const deck=grid.closest('.deck')||document.querySelector('#sprev .deck.on');
  const R=deck?(+deck.dataset.ar||0.5625):0.5625;
- const g=Math.max(6,Math.min(14,Math.round(W*0.012)));
+ const g=tileGap();
  [...G.querySelectorAll('.gcol')].forEach(c=>{while(c.firstChild)G.appendChild(c.firstChild);c.remove()});
  const allT=[...G.children].filter(t=>t.classList.contains('gt'));
  if(!allT.length)return;
