@@ -745,7 +745,7 @@ function armFlip(i){const d=deckEl(i);if(!d)return;const cards=[...d.querySelect
 (function fxInit(){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const els=[...document.querySelectorAll('.svc-item h3')];
- const radius=el=>{const w=el.getBoundingClientRect().width,fs=parseFloat(getComputedStyle(el).fontSize)||28;return Math.round(matchMedia('(max-width:760px)').matches?Math.max(16,Math.min(fs*1.2,w*0.25)):Math.max(150,Math.min(320,w*0.44)))+'px'};
+ const radius=el=>{const w=el.getBoundingClientRect().width,fs=parseFloat(getComputedStyle(el).fontSize)||28;return Math.round(matchMedia('(max-width:760px)').matches?Math.max(16,Math.min(fs*1.2,w*0.25)):Math.max(110,Math.min(220,w*0.30)))+'px'};
  const off=el=>{if(el.classList.contains('fx-on')){el.classList.remove('fx-on');el.style.setProperty('--fxr','0px')}};
  addEventListener('pointermove',e=>{
   for(const el of els){
