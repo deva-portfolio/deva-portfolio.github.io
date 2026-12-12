@@ -457,7 +457,7 @@ function psrc(p,small){if(small&&p.p480)return p.p480;return p.poster||`assets/p
 function isPromo(p){return !!p&&p.type==='promo'}
 const GEM_INTRO_MODE='file',GEM_INTRO_DIR='assets/videos/intro',GEM_CONC=3;
 function introSrc(p){if(!isPromo(p))return vsrc(p);return GEM_INTRO_MODE==='range'?fullSrc(p)+'#t=0,5':`${GEM_INTRO_DIR}/${slug(p.title)}.mp4`}
-function fullSrc(p){return isPromo(p)?`assets/videos/g480/${slug(p.title)}.mp4`:vsrc(p)}
+function fullSrc(p){return isPromo(p)?`assets/videos/${isPhone()?'g540':'g720'}/${slug(p.title)}.mp4`:vsrc(p)}
 function cardHTML(p,i){const gr=`linear-gradient(135deg,hsl(${(i*53)%360} 40% 18%),#0a0a0b)`;const bg=p.thumb?`background-image:url('${p.thumb}'),${gr}`:`background:${gr}`;
  return `<div class="card${p.v?' vert':''}" data-i="${i}" onclick="openM(${i})"><div class="bg" style="${bg}"></div>${isV(p)?`<video class="pv" data-src="${vsrc(p)}" poster="${psrc(p)}" muted loop playsinline preload="none" onloadeddata="this.classList.add('ready');sync()" oncanplay="this.classList.add('ready');this.play().catch(()=>{});sync()" onerror="this.style.display='none'"></video>`:''}<div class="play">${isV(p)?'▶':'⤢'}</div></div>`}
 const iol=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;const v=e.target.querySelector('video.pv');if(v&&!v.getAttribute('src')){v.src=v.dataset.src;v.load()}iol.unobserve(e.target)})},{rootMargin:'500px'});
@@ -748,7 +748,7 @@ function silenceAll(){let any=false;
  gemSnd=null;if(any){try{paintAllSnd()}catch(e){}}}
 function gemUnlock(){}
 let gemIO=null,gemPromo=false,gemRotT=null,gemRotN=0;
-function gemBudget(){if(gemPromo)return Infinity;return matchMedia('(max-width:760px)').matches?3:8}
+function gemBudget(){const mob=matchMedia('(max-width:760px)').matches;if(gemPromo)return mob?4:8;return mob?3:8}
 function gemTileVids(){const gg=$('#gemgrid');return gg?[...gg.querySelectorAll('video')]:[]}
 function gemActive(){return gemTileVids().filter(v=>v.dataset.on==='1').length}
 function gemLoadTile(v,force){if(!v||!v.dataset.src)return false;
