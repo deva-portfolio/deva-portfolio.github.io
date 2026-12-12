@@ -143,6 +143,7 @@ body.gem-on #wa *,body.svc-on #wa *{opacity:0!important;visibility:hidden!import
 .deck.on{opacity:1;transform:none;pointer-events:auto}
 @keyframes deckEnter{from{opacity:.22}to{opacity:1}}
 @media (prefers-reduced-motion:no-preference){.deck.enter{animation:deckEnter .6s linear both}}
+.deck.hold{opacity:0!important;animation:none!important;transition:none!important}
 .deck.past{transform:translateY(-50px)}
 .deck .dc{position:absolute;top:calc(50% + var(--dcshift,0px));left:calc(50% + var(--dcleft,0px));margin:0;cursor:default;border-radius:0;overflow:hidden;background:#101014;box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 8px 18px rgba(0,0,0,.45);transition:transform .42s cubic-bezier(.16,.84,.24,1),opacity .3s ease,filter .3s ease;will-change:transform,opacity,filter;backface-visibility:hidden}
 @keyframes dcOut{0%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,0px) scale(1)}78%{opacity:1;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.86)) scale(1)}88%{opacity:.7;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 0.98)) scale(1)}100%{opacity:0;filter:none;transform:translate(-50%,-50%) translate(0px,calc(var(--dch,420px) * 1.12)) scale(1)}}
@@ -891,23 +892,26 @@ function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  gg.classList.remove('warm');gg.style.display='flex';gg.scrollTop=0;gemSnd=null;
  const g2=gg.firstChild;if(g2)layoutGrid(g2);
  gemPlayVisible();gemMuteAll()
- gemEl.classList.add('on');document.body.classList.add('gem-on');sync()}
-function takeOff(){silenceAll();clearTimeout(gemRotT);gemRotT=null;const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
+ gemEl.classList.add('on');document.body.classList.add('gem-on');sync();
+ if(deckHold){const g=gemEl;let done=false;const fin=()=>{if(done)return;done=true;g.removeEventListener('transitionend',te);releaseDeck()};const te=e=>{if(e.target===g&&e.propertyName==='opacity')fin()};g.addEventListener('transitionend',te);const chk=()=>{if(done)return;if(+getComputedStyle(g).opacity>=0.99){fin();return}requestAnimationFrame(chk)};requestAnimationFrame(chk);setTimeout(fin,1400)}}
+function takeOff(){releaseDeck();silenceAll();clearTimeout(gemRotT);gemRotT=null;const gg=$('#gemgrid');gemSnd=null;document.body.classList.remove('mosaic-on');gg.classList.add('warm');gg.style.display='flex';
  clearTimeout(takeOff._t);takeOff._t=setTimeout(()=>document.body.classList.remove('svc-hide'),600);
  gemOn=false;gemMode='';document.body.classList.remove('hdr-thru');gemEl.classList.remove('on');document.body.classList.remove('gem-on');sync()}
 function killDeck(el){if(!el)return;el.classList.remove('enter');el.querySelectorAll('video').forEach(v=>{if(!v.paused){try{v.pause()}catch(e){}}});if(!el.classList.contains('on'))return;
  el.style.transition='none';el.style.opacity='0';el.classList.remove('on');void el.offsetWidth;el.style.transition='';el.style.opacity=''}
 function hideDecks(keep){document.querySelectorAll('#sprev > *').forEach(el=>{if(+el.dataset.s!==keep)killDeck(el)})}
-function setS(i,keepGrid){silenceAll();if(modalOpen){closeM(true);try{if(history.state&&history.state.modal)history.replaceState(null,'')}catch(e){}}if(gemOn&&!keepGrid)takeOff();const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
+let deckHold=null;
+function releaseDeck(){if(!deckHold)return;const h=deckHold;deckHold=null;if(h.tk!==setS._tk)return;h.el.classList.remove("hold")}
+function setS(i,keepGrid,hold){silenceAll();if(modalOpen){closeM(true);try{if(history.state&&history.state.modal)history.replaceState(null,'')}catch(e){}}if(gemOn&&!keepGrid)takeOff();const pd=deckEl(si);if(pd)clearTimeout(pd._flipT);si=i;galState=0;
  const its=[...document.querySelectorAll('.svc-item')],pvs=[...document.querySelectorAll('#sprev > *')],tk=(setS._tk=(setS._tk||0)+1);
  its.forEach((el,j)=>{el.classList.toggle('past',j<i);if(j!==i)el.classList.remove('on')});
  pvs.forEach(el=>{const k=+el.dataset.s;el.classList.toggle('past',k<i);if(k!==i)killDeck(el)});
- const nb0=pvs.find(e=>+e.dataset.s===i);if(nb0){const wasOn=nb0.classList.contains('on');nb0.classList.remove('past');if(!wasOn){nb0.classList.remove('enter');void nb0.offsetWidth;nb0.classList.add('enter')}nb0.classList.add('on')}
+ const nb0=pvs.find(e=>+e.dataset.s===i);if(nb0){const wasOn=nb0.classList.contains("on");nb0.classList.remove("past");if(deckHold&&deckHold.el!==nb0){deckHold.el.classList.remove("hold");deckHold=null}const held=nb0.classList.contains("hold");if(!wasOn||held){clearTimeout(nb0._dly);nb0.classList.remove("enter");nb0.classList.add("hold");if(hold){deckHold={el:nb0,tk:tk}}else{nb0.dataset.rv="1"}}nb0.classList.add("on")}
  clearTimeout(setS._in);
  setS._in=setTimeout(()=>{if(tk!==setS._tk)return;
    document.body.classList.remove('svc-hide');
    const a=its[i];if(a){a.classList.remove('past');a.classList.add('on')}
-   const b=pvs.find(e=>+e.dataset.s===i);if(b){b.classList.remove('past');b.classList.add('on')}
+   const b=pvs.find(e=>+e.dataset.s===i);if(b){b.classList.remove('past');b.classList.add('on')}const rv=deckEl(i);if(rv&&rv.dataset.rv==="1"&&!deckHold){delete rv.dataset.rv;requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(()=>{if(+rv.dataset.s!==si||!rv.classList.contains("on"))return;rv.classList.remove("hold");rv.classList.add("enter")},300)}))}
    fitSvc();armFlip(i)},300);
  document.querySelectorAll('#sprog i').forEach((el,j)=>el.classList.toggle('on',j===i));
  fitSvc();const d=deckEl(i);if(d){d.dataset.ph=0;layoutDeck(i)}
@@ -1013,9 +1017,9 @@ function step(d){if(lock)return;if(modalOpen)closeM();
     if(si>=SERVICES.length-1){lock=true;go(2);holdLock(560);return}
     lock=true;setS(si+1);holdLock(620);return}
    lock=true;takeShow(si);holdLock(620);return}
-  if(d<0&&si>0){lock=true;setS(si-1);setTimeout(()=>{if(cur===1&&!gemOn){takeShow(si);gridBottom(si)}},300);holdLock(620);return}
+  if(d<0&&si>0){lock=true;setS(si-1,false,true);setTimeout(()=>{if(cur===1&&!gemOn){takeShow(si);gridBottom(si)}},300);holdLock(620);return}
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);holdLock(620);return}}
- lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1){setS(d>0?0:SERVICES.length-1);if(d<0)setTimeout(()=>{if(cur===1&&!gemOn){takeShow(si);gridBottom(si)}},300);}
+ lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1){setS(d>0?0:SERVICES.length-1,false,d<0);if(d<0)setTimeout(()=>{if(cur===1&&!gemOn){takeShow(si);gridBottom(si)}},300);}
  holdLock(560)}
 function galCanScroll(g,d){if(!g)return false;const cs=getComputedStyle(g);if(cs.overflowY==='hidden'&&cs.overflowX==='hidden')return false;if(g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 function canScroll(el,d){const g=el.closest('#grid')||el.closest('.gal.open')||el.closest('#gemgrid');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
