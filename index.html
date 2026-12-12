@@ -879,6 +879,7 @@ function warmGrid(i,force){const gg=$('#gemgrid'),d=deckEl(i);if(!d||!gg)return;
  gemPlayVisible();
  setTimeout(()=>{const g2=$('#gemgrid').firstChild;if(g2)layoutGrid(g2);gemPlayVisible()},700)}
 let gridJustClosed=false;
+function gridBottom(i){const g=$('#gemgrid');if(!g)return;const set=()=>{if(cur===1&&gemOn&&gemIdx===i)g.scrollTop=g.scrollHeight};set();requestAnimationFrame(set);setTimeout(set,450);setTimeout(set,800)}
 function takeShow(i){const d=deckEl(i);if(!d)return;gridJustClosed=false;
  suppressWarm=false;warmGrid(i,true);
  document.body.classList.add('svc-hide');document.body.classList.add('mosaic-on');
@@ -1009,9 +1010,9 @@ function step(d){if(lock)return;if(modalOpen)closeM();
     if(si>=SERVICES.length-1){lock=true;go(2);holdLock(560);return}
     lock=true;setS(si+1);holdLock(620);return}
    lock=true;takeShow(si);holdLock(620);return}
-  if(d<0&&si>0){lock=true;setS(si-1);setTimeout(()=>{if(cur===1&&!gemOn)takeShow(si);const g=$('#gemgrid');if(g)g.scrollTop=g.scrollHeight},300);holdLock(620);return}
+  if(d<0&&si>0){lock=true;setS(si-1);setTimeout(()=>{if(cur===1&&!gemOn){takeShow(si);gridBottom(si)}},300);holdLock(620);return}
   const n=si+d;if(n>=0&&n<SERVICES.length){lock=true;setS(n);holdLock(620);return}}
- lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1){setS(d>0?0:SERVICES.length-1);if(d<0)setTimeout(()=>{if(cur===1&&!gemOn)takeShow(si);const g=$('#gemgrid');if(g)g.scrollTop=g.scrollHeight},300);}
+ lock=true;const from=cur,t=Math.max(0,Math.min(P.length-1,cur+d));go(t);if(t===1&&from!==1){setS(d>0?0:SERVICES.length-1);if(d<0)setTimeout(()=>{if(cur===1&&!gemOn){takeShow(si);gridBottom(si)}},300);}
  holdLock(560)}
 function galCanScroll(g,d){if(!g)return false;const cs=getComputedStyle(g);if(cs.overflowY==='hidden'&&cs.overflowX==='hidden')return false;if(g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
 function canScroll(el,d){const g=el.closest('#grid')||el.closest('.gal.open')||el.closest('#gemgrid');if(!g||g.scrollHeight<=g.clientHeight+2)return false;return d>0?g.scrollTop+g.clientHeight<g.scrollHeight-2:g.scrollTop>0}
