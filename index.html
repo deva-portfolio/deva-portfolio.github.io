@@ -239,6 +239,7 @@ body.mosaic-on #gemgrid{top:0;bottom:0;padding:0}
 .contact-logo-btn .contact-logo{margin-bottom:0}
 body.hdr-thru header .logo-btn{pointer-events:auto}
 @media(max-width:760px){.logo-btn:focus-visible{outline-offset:4px}}
+.ts-logo{height:var(--h)}@media(max-width:760px){.ts-logo{height:calc(var(--hp) - 3px)}}
 </style>
 </head>
 <body>
@@ -276,6 +277,46 @@ body.hdr-thru header .logo-btn{pointer-events:auto}
     <p class="sub">I cover events as well as set-up shoots, and I work just as happily as the whole crew or inside an agency team. Based in Egypt and available for agency and freelance work.</p>
     </div>
 </div></div>
+
+<style id="tools-strip-css">
+#about .tools-strip{width:100%;margin-top:2.4vh;border-top:1px solid var(--line);padding-top:2vh}
+#about .tools-strip .ts-label{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);opacity:.75;margin-bottom:1.6vh}
+#about .tools-strip .ts-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:nowrap}
+#about .tools-strip .ts-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 1 auto;min-width:0}
+#about .tools-strip .ts-lbox{display:flex;align-items:center;justify-content:center;height:34px}
+#about .tools-strip img.ts-logo{display:block;width:auto;max-width:100%;filter:brightness(0) invert(1);opacity:.55}
+#about .tools-strip .ts-nm{margin-top:9px;font-size:10px;letter-spacing:.06em;color:var(--mut);white-space:nowrap}
+@media(max-width:760px){
+ #about{padding-top:46px;padding-bottom:124px}
+ #about .about-wrap img{height:19vh}
+ #about .bio p{font-size:13.5px;line-height:1.4;margin-bottom:.45vh}
+ #about .tools-strip{margin-top:1.2vh;padding-top:1vh}
+ #about .tools-strip .ts-label{margin-bottom:.8vh;font-size:9px}
+ #about .tools-strip .ts-row{flex-wrap:wrap;justify-content:space-between;gap:5px 6px}
+ #about .tools-strip .ts-cell{flex:0 0 16.666%;max-width:16.666%}
+ #about .tools-strip .ts-lbox{height:17px}
+ #about .tools-strip .ts-nm{font-size:7.5px;letter-spacing:.01em;margin-top:3px}
+}
+</style>
+<div class="tools-strip">
+   <div class="ts-label">Tools</div>
+   <div class="ts-row">
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/adobepremierepro.svg" alt="Premiere Pro"></span><span class="ts-nm">Premiere Pro</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/adobeaftereffects.svg" alt="After Effects"></span><span class="ts-nm">After Effects</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/adobeaudition.svg" alt="Audition"></span><span class="ts-nm">Audition</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/capcut.svg" alt="CapCut"></span><span class="ts-nm">CapCut</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/descript.svg" alt="Descript"></span><span class="ts-nm">Descript</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/adobephotoshop.svg" alt="Photoshop"></span><span class="ts-nm">Photoshop</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/adobeillustrator.svg" alt="Illustrator"></span><span class="ts-nm">Illustrator</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/adobelightroom.svg" alt="Lightroom"></span><span class="ts-nm">Lightroom</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/runway-mark.png" alt="Runway"></span><span class="ts-nm">Runway</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:45px;--hp:34px" src="tools-strip-mockup/logos/midjourney.svg" alt="Midjourney"></span><span class="ts-nm">Midjourney</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/elevenlabs.svg" alt="ElevenLabs"></span><span class="ts-nm">ElevenLabs</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/magnific-mark.png" alt="Magnific"></span><span class="ts-nm">Magnific</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/filmora.svg" alt="Filmora"></span><span class="ts-nm">Filmora</span></div>
+      <div class="ts-cell"><span class="ts-lbox"><img class="ts-logo" style="--h:26px;--hp:20px" src="tools-strip-mockup/logos/claude.svg" alt="Claude"></span><span class="ts-nm">Claude</span></div>
+   </div>
+  </div>
   </section>
 
   <section class="panel" id="contact">
